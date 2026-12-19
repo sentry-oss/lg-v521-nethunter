@@ -61,6 +61,12 @@ With USB debugging on and `adb` connected, these read-only commands show where a
 
 On an unlocked V521, Developer options shows **Enable OEM unlock** switched on and greyed out.
 
+**Fastboot on firmware V52120n (Android 7.0):** the bootloader reports `unlocked: yes` and
+`product: msm8952_b3_tmo_us`, but answers `unknown command` to both `fastboot boot` and
+`fastboot flash`; only `fastboot reboot` works. On Windows it appears as
+`USB\VID_18D1&PID_D00D`, which needs Google's USB driver installed by hand (Device Manager →
+Have Disk → `android_winusb.inf` → *Android Bootloader Interface*).
+
 **LG USB quirk:** with USB debugging on, the tablet may still offer only file transfer, so
 `adb devices` lists nothing. Tap the USB notification and switch the mode (for example to
 *Charging only*); the tablet then re-offers debugging and asks to trust the computer.

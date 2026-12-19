@@ -7,7 +7,9 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 
 > [!NOTE]
 > **Status:** build host ready. There is no official TWRP for the V521, so this repository
-> [builds one from source](twrp/README.md); it has not been tested on a tablet yet.
+> [builds one from source](twrp/README.md). It is untested on hardware: on firmware V52120n
+> the unlocked bootloader refuses `fastboot boot` and `fastboot flash`, so a different way
+> to install it is being worked out.
 
 ## Roadmap
 
