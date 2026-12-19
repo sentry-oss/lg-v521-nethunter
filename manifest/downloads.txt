@@ -9,6 +9,10 @@ lineage           lineage-14.1-20181124-nightly-v521-signed.zip          2cab088
 lineage-fallback  lineage-14.1-20180224-nightly-v521-signed.zip          d4c231cd62b31ed098181c2b5188151eed7525f54b1a8ee942a48c3957ef4596  https://b4.timschumi.net/lineage-archive/lineage-14.1-20180224-nightly-v521-signed.zip
 ubuntu-18.04-wsl  ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz  b04539d2412a711dd69738a736aa17626869b3cb23e21538961a96667c0b31a6  https://cloud-images.ubuntu.com/releases/bionic/release/ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz
 
+# Magisk, for root on LineageOS 14.1 (Phase 2). The SHA-256 matches the digest GitHub publishes
+# for this release asset (checked 2026-12-19). minSdk 24 (Android 7.0), so it runs on 7.1.
+magisk            Magisk-v31.1.apk                                       89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7  https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk
+
 # Stock LG firmware, kept only as an unbrick safety net (flash with LGUP Refurbish from download mode).
 # Not pinned by LG (no official hash); this SHA-256 is of the archive.org copy, whose MD5 matches
 # both archive.org and lg-firmwares.com (checked 2026-12-19). Downloaded on demand, never committed.

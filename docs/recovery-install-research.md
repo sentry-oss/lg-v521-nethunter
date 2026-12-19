@@ -1,9 +1,11 @@
 # Research: getting a custom recovery onto the V521
 
-**Status (2026-12-19):** open problem. The bootloader is unlocked, but no known V521
-firmware lets fastboot write or boot an image, so the usual way to install TWRP does not
-work. This page collects what was found so far, with sources. Third-party firmware sites
-are marked as such; treat their files and hashes as unverified until cross-checked.
+**Status (2026-12-19):** route found, not yet tested on a tablet. The bootloader is
+unlocked, but no known V521 firmware lets fastboot write or boot an image, so TWRP has to be
+written from inside Android: downgrade to V52120f with LGUP, then use recowvery. The procedure
+is in [Installing TWRP with recowvery](install-twrp-recowvery.md). This page collects what was
+found, with sources. Third-party firmware sites are marked as such; treat their files and hashes
+as unverified until cross-checked.
 
 ## What fails on the tablet
 
@@ -42,9 +44,12 @@ Useful facts found along the way:
   and the [XDA stock ROM thread](https://xdaforums.com/t/rom-v521-lg-stock-nougat-roms-for-lg-g-pad-x-8-0-2018-06-18.3561088/).
 - **LineageOS 14.1 was most likely built against V52120f.** Its build fingerprint contains
   `16344` (day 344 of 2016, 9 Dec), which matches V52120f's build date (inference).
-- **Anti-rollback:** 10c, 20f and 20l carry LG's ARB index 01; 20n's value is unknown.
-  Same-ARB downgrades with LGUP worked for users (for example 20h to 20f). Forcing firmware
-  past a higher ARB fuse can hard-brick. Read 20n's ARB value before any downgrade.
+- **Anti-rollback:** 10c, 20f and 20l carry LG's ARB index 01, and a V52120n tablet reports
+  ARB01 too (`ro.lge.swversion_arb`, checked 2026-12-19), so 20n to 20f is a same-index
+  downgrade. Same-ARB downgrades with LGUP worked for users (for example 20h to 20f). Forcing
+  firmware past a higher ARB fuse can hard-brick, so read the value on each tablet first.
+- **Downgrade floor:** XDA users report that LGUP downgrades a V521 to V52120f but no further
+  ([XDA: downgrade thread](https://forum.xda-developers.com/t/v521-downgrade-from-7-0-to-6-0.3558184/)).
 - **The Internet Archive's V52120f KDZ is corroborated:** its MD5
   (`a0c8e88960661197b3f0583de5f62cd6`) matches the one lg-firmwares.com publishes for
   V52120f_00_1209. Other MD5s from lg-firmwares.com (unverified): 10c
@@ -53,6 +58,9 @@ Useful facts found along the way:
 - **LGUP:** needs LG's USB drivers and a model DLL; LGUP 1.14 or 1.16 is commonly used.
   Flashes have stalled at 2 to 10% on some PCs (errors 0x2BC / 0x80000121) and were
   recovered by retrying from download mode on another PC. Windows 11 support is unverified.
+  The model DLL the 2017 V521 guides link (androidfilehost) is gone as of 2026-12-19;
+  UPPERCUT, a launcher for LGUP 1.14, removes the need for it and lists MSM8952 devices among
+  those it supports.
 
 ## Option 2: LG download mode (LAF)
 
@@ -88,24 +96,37 @@ route.
 
 ## How V521 owners actually installed TWRP in 2016 to 2018
 
-Correction to an earlier draft of this page: the documented V521 routes used LGUP only to flash
-**stock** firmware (for example `V52120f_00_1209.kdz`), and then installed TWRP and root with a
-**software exploit**, which is outside this project's scope. The sibling T-Mobile V10/V20 route
-wrote TWRP to the `laf` partition using an exploit in LG's download mode (lglaf / "LafSploit"),
-then flashed recovery from inside TWRP. Every documented path to a custom recovery on this
-device family went through an exploit; none used a repacked KDZ.
+The documented V521 routes used LGUP only to flash **stock** firmware (for example
+`V52120f_00_1209.kdz`), then wrote TWRP from inside Android with
+[recowvery](https://github.com/jcadduono/android_external_dirtycow), which uses the Dirty COW
+kernel bug (CVE-2016-5195), and added root with SuperSU
+([XDA: V521 Nougat root and TWRP guide](https://xdaforums.com/t/v521-nougat-7-0-root-twrp-guide-to-update-v521-lg-gpad-x-8-0-to-7-0-and-root.3533338/)).
+XDA users report that V52120g fixed the bug, which is why the route needs V52120f. A second
+2017 guide flashed a pre-rooted `.dz` with a patched LGUP DLL; both of its downloads are dead
+links as of 2026-12-19. The sibling T-Mobile V10/V20 route wrote TWRP to the `laf` partition
+through a bug in LG's download mode (lglaf / "LafSploit"), then flashed recovery from inside
+TWRP. None of the documented paths used a repacked KDZ.
 
 ## Where this leaves us
 
-No **non-exploit, owner-side** method to write a custom recovery to this tablet, on its current
-firmware, has turned up. The fastboot route is blocked on the device, the KDZ-repack route is
-blocked by an unsolved verification field, and the download-mode route needs an exploit. The
-honest options are: keep the exploit-based paths out of scope and run the tablet with
-[NetHunter Rootless](nethunter-rootless.md) on stock, or treat a custom recovery as a research
-problem still to be solved.
+The workable route, all owner-side and with public tools:
+
+1. **Downgrade** V52120n to V52120f with LGUP and UPPERCUT. Both are ARB01, so the downgrade
+   does not cross an anti-rollback index.
+2. **Write TWRP with recowvery** on V52120f. Stock firmware is 32-bit, so this repository
+   builds the binaries for 32-bit ARM ([`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh));
+   the 64-bit builds other guides ship do not run on it.
+3. **Install LineageOS 14.1** from TWRP ([Phase 1](phase-1-lineageos.md)).
+
+Step by step: [Installing TWRP with recowvery](install-twrp-recowvery.md). Until that has been
+run on hardware, [NetHunter Rootless](nethunter-rootless.md) on stock remains the working
+setup.
 
 ## Open questions
 
+- Does LGUP's Refurbish flash of V52120f keep the bootloader unlocked?
+- Is stock `/system/bin/run-as` on V52120f at least as large as the 32-bit `recowvery-run-as`
+  (18,020 bytes)? recowvery cannot replace a file with a larger one.
 - Is the DZ `unknown1` field a plain hash (repack might be fixable) or a keyed one (not fixable)?
 - Does V52120n download mode enforce per-partition signatures beyond the header hashes?
 - The LineageOS wiki lists install method `fastboot_nexus` for the V521, which assumes

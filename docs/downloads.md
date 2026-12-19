@@ -21,11 +21,14 @@ scripts/fetch.sh
 | `lineage` | `lineage-14.1-20181124-nightly-v521-signed.zip` (343,259,816 bytes) | `2cab08863f695aaedb221524ab7bd6763c08d495cd81f4c7893bb369b47e422f` |
 | `lineage-fallback` | `lineage-14.1-20180224-nightly-v521-signed.zip` | `d4c231cd62b31ed098181c2b5188151eed7525f54b1a8ee942a48c3957ef4596` |
 | `ubuntu-18.04-wsl` | `ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz` | `b04539d2412a711dd69738a736aa17626869b3cb23e21538961a96667c0b31a6` |
+| `magisk` | `Magisk-v31.1.apk` (10,679,283 bytes) | `89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7` |
 
 The LineageOS hashes match the archive's
-[SHA256SUMS](https://lineage-archive.timschumi.net/SHA256SUMS), and the Ubuntu hash matches
-[Ubuntu's SHA256SUMS](https://cloud-images.ubuntu.com/releases/bionic/release/SHA256SUMS)
-(both checked 2026-12-19).
+[SHA256SUMS](https://lineage-archive.timschumi.net/SHA256SUMS), the Ubuntu hash matches
+[Ubuntu's SHA256SUMS](https://cloud-images.ubuntu.com/releases/bionic/release/SHA256SUMS), and
+the Magisk hash matches the digest GitHub publishes for the
+[v31.1 release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) (all checked
+2026-12-19). Magisk v31.1 needs Android 7.0 or later (minSdk 24), so it runs on LineageOS 14.1.
 
 ### Where the LineageOS builds come from
 
@@ -50,7 +53,9 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 | File | Source | Note |
 |---|---|---|
 | V521 recovery image | None official; built from source by [`twrp/build-twrp.sh`](../twrp/README.md) | Untested on hardware; never committed (written to `downloads/`) |
-| Magisk | [GitHub releases](https://github.com/topjohnwu/Magisk/releases) | Official releases only |
+| recowvery binaries (32-bit) | Built from pinned source by [`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh) | Never committed; kept inside WSL because Windows Defender removes `dirtycow` ([why](install-twrp-recowvery.md#getting-the-binaries-to-the-tablet)) |
+| LGUP 1.14 and UPPERCUT 1.0.0.0 | Community mirrors only | No official download or published hash exists; scan the files and record their hashes |
+| LG USB drivers | LG's support site ("LG Mobile Driver") | Needed for LGUP and download mode |
 | `addonsu-remove-14.1-arm64-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only if LineageOS's su add-on was used |
 | NetHunter generic arm64, minimal rootfs | [kali.org](https://www.kali.org/get-kali/#kali-mobile) | Compare against kali.org's SHA-256 |
 | platform-tools | [Google](https://developer.android.com/tools/releases/platform-tools) | `scripts/get-platform-tools.ps1`; signature checked |

@@ -6,11 +6,12 @@ Kali NetHunter, and finally a custom NetHunter kernel built for this tablet.
 Every phase leaves a working tablet, so the project can stop at any point and still be useful.
 
 > [!NOTE]
-> **Status:** blocked on installing a custom recovery. The bootloader is unlocked, but on
-> firmware V52120n it refuses `fastboot flash`/`boot`, and the firmware-repack and
-> download-mode routes don't work without an exploit — see the
-> [recovery-install research](docs/recovery-install-research.md). Meanwhile the tablet runs
-> Kali through [NetHunter Rootless](docs/nethunter-rootless.md) on stock Android.
+> **Status:** recovery install route found, not yet tested on a tablet. The bootloader is
+> unlocked but refuses `fastboot flash`/`boot`, so TWRP goes on from inside Android: downgrade
+> to V52120f with LGUP, then write it with recowvery
+> ([guide](docs/install-twrp-recowvery.md), [research](docs/recovery-install-research.md)).
+> Meanwhile the tablet runs Kali through [NetHunter Rootless](docs/nethunter-rootless.md) on
+> stock Android.
 
 ## Roadmap
 
@@ -18,7 +19,7 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 |---|---|---|---|
 | [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | Done |
 | Stopgap | [NetHunter Rootless](docs/nethunter-rootless.md) on stock (Kali CLI + KeX, no root/HID/injection) | No | Working |
-| [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP build: yes) | Blocked: [no recovery install path](docs/recovery-install-research.md) |
+| [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP and recowvery builds: yes) | Next: [install TWRP with recowvery](docs/install-twrp-recowvery.md) (untested) |
 | [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | Planned |
 | [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
 | [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | Planned |
@@ -68,7 +69,7 @@ scripts/               fetch.sh / fetch.ps1 (download + verify), get-platform-to
                        new-build-distro.ps1 (WSL2 build environment on any drive)
 tools/pii_scan.py      blocks personal data from entering the repository
 .githooks/             pre-commit, commit-msg and pre-push hooks that run the scanner
-twrp/                  TWRP device tree and build script for the V521
+twrp/                  TWRP device tree and build scripts (TWRP, 32-bit recowvery) for the V521
 patches/               kernel and build fixes, one .patch per change
 ```
 

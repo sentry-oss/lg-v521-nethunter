@@ -22,6 +22,7 @@ cd /mnt/d/LGXPAD                 # wherever you cloned this repository
 scripts/fetch.sh lineage         # the kernel comes from this ROM
 bash twrp/build-twrp.sh          # first run syncs ~6.5 GB of sources into ~/android/twrp
 bash twrp/build-twrp.sh --no-sync   # later rebuilds
+bash twrp/build-recowvery.sh     # 32-bit recowvery binaries for writing TWRP on V52120f
 ```
 
 The image is written to `downloads/twrp-<version>-v521-<date>.img` with a `.sha256` beside it.
@@ -29,6 +30,13 @@ Before building, [`extract_kernel.py`](extract_kernel.py) checks that the ROM's 
 header (base, page size, offsets, command line) matches
 [`BoardConfig.mk`](device/lge/v521/BoardConfig.mk). The build refuses an image larger than
 32 MiB, the size of the V521's recovery partition.
+
+[`build-recowvery.sh`](build-recowvery.sh) reuses the same tree to build the four recowvery
+binaries that [install the image](../docs/install-twrp-recowvery.md). It pins the upstream
+sources to the commits this project tested, builds them for 32-bit ARM (stock V521 firmware is
+32-bit, while this tree's primary arch is arm64), checks each result with `file`, and leaves them
+with a `SHA256SUMS` in `~/recowvery-v521` inside WSL. They stay there because Windows Defender
+removes `dirtycow` from Windows drives.
 
 ## Where the values come from
 
@@ -40,21 +48,17 @@ header (base, page size, offsets, command line) matches
 
 ## Test it safely
 
-Testing needs an **unlocked bootloader** ([Phase 1](../docs/phase-1-lineageos.md), which erases
-the tablet). Try booting the image without installing it first:
-
-```sh
-adb reboot bootloader
-fastboot boot downloads/twrp-<version>-v521-<date>.img
-```
+Testing needs an **unlocked bootloader** ([Phase 1](../docs/phase-1-lineageos.md)).
 
 > [!WARNING]
-> **On firmware V52120n neither works:** the unlocked bootloader answers `unknown command` to
-> both `fastboot boot` and `fastboot flash` (tested 2026-12-19; nothing is written). Another
-> way to write the recovery partition is needed on that firmware; see
-> [device.md](../docs/device.md#checking-a-tablets-state). Older firmware may behave
-> differently, but research found no V521 firmware that accepted it; see
-> [recovery install research](../docs/recovery-install-research.md).
+> **`fastboot boot` and `fastboot flash` do not work on this tablet:** the unlocked bootloader
+> answers `unknown command` to both (tested on V52120n, 2026-12-19; nothing is written), and
+> research found no V521 firmware that accepted them
+> ([recovery install research](../docs/recovery-install-research.md)). So the image cannot be
+> test-booted. It is written from inside Android with recowvery instead, after a downgrade to
+> V52120f that erases the tablet: see
+> [Installing TWRP with recowvery](../docs/install-twrp-recowvery.md). Run the checklist below
+> once it boots.
 
 ### Hardware checklist
 
