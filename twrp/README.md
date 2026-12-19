@@ -53,7 +53,8 @@ fastboot boot downloads/twrp-<version>-v521-<date>.img
 > both `fastboot boot` and `fastboot flash` (tested 2026-12-19; nothing is written). Another
 > way to write the recovery partition is needed on that firmware; see
 > [device.md](../docs/device.md#checking-a-tablets-state). Older firmware may behave
-> differently (untested).
+> differently, but research found no V521 firmware that accepted it; see
+> [recovery install research](../docs/recovery-install-research.md).
 
 ### Hardware checklist
 

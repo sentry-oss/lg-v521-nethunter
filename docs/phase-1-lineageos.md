@@ -17,6 +17,9 @@ tablet.
 builds, but has not been tested on a tablet yet. Its hardware checklist is the first job once
 the bootloader is unlocked.
 
+On firmware V52120n the bootloader refuses to flash or boot any image, and research found no V521
+firmware that ever allowed it; see [recovery install research](recovery-install-research.md).
+
 Fallbacks if it does not work on the hardware:
 
 1. **Build LineageOS's own recovery image** from the `cm-14.1` sources (`mka recoveryimage`).
