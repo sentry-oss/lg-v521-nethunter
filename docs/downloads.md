@@ -49,7 +49,7 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 
 | File | Source | Note |
 |---|---|---|
-| V521 recovery image | None official | See the [Phase 1 blocker](phase-1-lineageos.md#recovery-image-blocker) |
+| V521 recovery image | None official; built from source by [`twrp/build-twrp.sh`](../twrp/README.md) | Untested on hardware; never committed (written to `downloads/`) |
 | Magisk | [GitHub releases](https://github.com/topjohnwu/Magisk/releases) | Official releases only |
 | `addonsu-remove-14.1-arm64-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only if LineageOS's su add-on was used |
 | NetHunter generic arm64, minimal rootfs | [kali.org](https://www.kali.org/get-kali/#kali-mobile) | Compare against kali.org's SHA-256 |

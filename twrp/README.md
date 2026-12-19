@@ -1,0 +1,78 @@
+# TWRP for the LG G Pad X 8.0 (V521)
+
+There has never been an official TWRP for the V521 (the LineageOS wiki's `dl.twrp.me/v521` link
+is a 404), so this folder builds one from source.
+
+**Status:** builds; **not yet tested on a tablet.** Treat the image as experimental until the
+checklist below has been run on real hardware.
+
+| Item | Choice |
+|---|---|
+| TWRP | 3.7.0_9, TeamWin `android-9.0` branch on the [`twrp-7.1` minimal manifest](https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni/tree/twrp-7.1) |
+| Kernel | Prebuilt, from the LineageOS 14.1 (20181124) boot image; Linux 3.10 |
+| Userspace | arm64, matching LineageOS 14.1 |
+| Encryption | Not supported yet (`TW_INCLUDE_CRYPTO := false`) |
+
+## Build
+
+Inside the build distro from [Phase 0](../docs/build-host.md) (`wsl -d lineage-build`):
+
+```bash
+cd /mnt/d/LGXPAD                 # wherever you cloned this repository
+scripts/fetch.sh lineage         # the kernel comes from this ROM
+bash twrp/build-twrp.sh          # first run syncs ~6.5 GB of sources into ~/android/twrp
+bash twrp/build-twrp.sh --no-sync   # later rebuilds
+```
+
+The image is written to `downloads/twrp-<version>-v521-<date>.img` with a `.sha256` beside it.
+Before building, [`extract_kernel.py`](extract_kernel.py) checks that the ROM's boot image
+header (base, page size, offsets, command line) matches
+[`BoardConfig.mk`](device/lge/v521/BoardConfig.mk). The build refuses an image larger than
+32 MiB, the smaller of the two reported recovery partition sizes.
+
+## Where the values come from
+
+| File | Source |
+|---|---|
+| [`BoardConfig.mk`](device/lge/v521/BoardConfig.mk) | LineageOS [`android_device_lge_v521`](https://github.com/LineageOS/android_device_lge_v521/tree/cm-14.1) (`cm-14.1`) and the LineageOS 14.1 boot image header |
+| [`recovery.fstab`](device/lge/v521/recovery.fstab) | LineageOS `fstab.qcom`, cross-checked with the stock recovery fstab in [TwrpBuilder's tree](https://github.com/TwrpBuilder/android_device_lge_v521) |
+| [`omni_v521.mk`](device/lge/v521/omni_v521.mk) | Device name `v521`, which the LineageOS 14.1 installer accepts (it also accepts `b3`) |
+
+## Test it safely
+
+Testing needs an **unlocked bootloader** ([Phase 1](../docs/phase-1-lineageos.md), which erases
+the tablet). Try booting the image without installing it first:
+
+```sh
+adb reboot bootloader
+fastboot boot downloads/twrp-<version>-v521-<date>.img
+```
+
+Whether the V521's bootloader accepts `fastboot boot` is unverified. If it refuses, flash it
+(`fastboot flash recovery ...`) and boot straight into recovery. The stock recovery can be
+restored from the KDZ if needed.
+
+### Hardware checklist
+
+- [ ] Boots to the TWRP home screen
+- [ ] Colours look right (if red and blue are swapped, change `TARGET_RECOVERY_PIXEL_FORMAT`)
+- [ ] Touch works across the whole screen
+- [ ] Brightness slider changes the backlight
+- [ ] `adb devices` shows the tablet in recovery
+- [ ] System, Cache and Data mount (Data only after it has been formatted, since crypto is off)
+- [ ] Backup of Boot, Recovery, EFS and Persist completes, and is copied off the tablet
+- [ ] microSD card and USB OTG storage mount
+- [ ] `adb sideload` and installing a zip from storage both work
+- [ ] LineageOS 14.1 installs and boots afterwards
+
+Report results (pass or fail, with the TWRP log **after** running it through
+`python tools/pii_scan.py`) so the status above can be updated.
+
+## Known gaps
+
+- **No decryption.** A stock ROM encrypts `/data`. Without crypto support TWRP cannot read it, so
+  back up what you need before unlocking (unlocking wipes it anyway), then format Data in TWRP.
+- **Display settings are educated guesses** for an msm8952 panel: pixel format `RGBX_8888`,
+  backlight at `/sys/class/leds/lcd-backlight/brightness` (TWRP auto-detects if that is wrong).
+- **Recovery partition size** is reported as 64 MiB by LineageOS and 32 MiB by TwrpBuilder.
+  The build stays under 32 MiB until the real value is confirmed on a tablet.

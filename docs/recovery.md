@@ -6,7 +6,7 @@ Each risk below has a fallback that leaves the tablet usable.
 |---|---|
 | Download keeps failing (`SlowDownRead`, HTTP 503) | The fetch scripts try every listed source, and the Internet Archive copy comes first. Run again later to resume, or build from source (Phase 3). |
 | Hash mismatch | Do not flash. The fetch scripts rename the file to `.bad`; delete it and download again. |
-| No working recovery image | See the [Phase 1 blocker](phase-1-lineageos.md#recovery-image-blocker). |
+| Source-built TWRP misbehaves on the tablet | Use the fallbacks in [Phase 1](phase-1-lineageos.md#recovery-image-blocker), and record what failed in the [TWRP checklist](../twrp/README.md#hardware-checklist). |
 | Bootloop after installing LineageOS | Boot to recovery (Volume Down + Power, release Power at the LG logo, then hold it again), wipe, and reflash. |
 | Soft brick, no recovery | Restore stock with LGUP and a V521 KDZ in download mode. The only KDZ found so far is an [unverified Internet Archive upload](downloads.md#stock-firmware-unverified). |
 | NetHunter app fails on Android 7.1 | Use an older generic arm64 NetHunter release. |
@@ -16,7 +16,7 @@ Each risk below has a fallback that leaves the tablet usable.
 
 ## Before any flashing step
 
-- Keep TWRP backups of stock `boot` and EFS **off the tablet** before wiping (Phase 1, step 6).
+- Keep TWRP backups of stock `boot` and EFS **off the tablet** before wiping (Phase 1, step 7).
 - Never put those backups in this repository. EFS holds the IMEI, and the PII scanner blocks
   backup files.
 - Charge to 60% or more, and stop if the battery or back cover is swollen.

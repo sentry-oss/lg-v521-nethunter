@@ -60,7 +60,7 @@ BLOCKED_NAMES = [
     "*.pem", "*.key", "*.p12", "*.pfx", "*.keystore", "*.jks", "*.kdbx",
     "id_rsa*", "id_ecdsa*", "id_ed25519*",
 ]
-BLOCKED_DIRS = {"downloads", "twrp", "backups"}
+BLOCKED_DIRS = {"downloads", "backups"}  # TWRP keeps backups in TWRP/BACKUPS/<serial>/
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".tif", ".tiff", ".gif")
 IMAGE_METADATA_MARKERS = (b"Exif\x00\x00", b"eXIf", b"<x:xmpmeta", b"http://ns.adobe.com/xap/1.0/")
 

@@ -6,15 +6,15 @@ Kali NetHunter, and finally a custom NetHunter kernel built for this tablet.
 Every phase leaves a working tablet, so the project can stop at any point and still be useful.
 
 > [!NOTE]
-> **Status: planning.** Phase 1 is blocked on a recovery image, because there is no official
-> TWRP for the V521 ([details](docs/phase-1-lineageos.md#recovery-image-blocker)).
+> **Status:** build host ready. There is no official TWRP for the V521, so this repository
+> [builds one from source](twrp/README.md); it has not been tested on a tablet yet.
 
 ## Roadmap
 
 | Phase | Result | Needs a Linux build host | Status |
 |---|---|---|---|
-| [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | In progress |
-| [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No | Blocked: recovery |
+| [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | Done (tablet USB untested) |
+| [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP build: yes) | [TWRP built](twrp/README.md), untested |
 | [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | Planned |
 | [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
 | [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | Planned |
@@ -64,6 +64,7 @@ scripts/               fetch.sh / fetch.ps1 (download + verify), get-platform-to
                        new-build-distro.ps1 (WSL2 build environment on any drive)
 tools/pii_scan.py      blocks personal data from entering the repository
 .githooks/             pre-commit, commit-msg and pre-push hooks that run the scanner
+twrp/                  TWRP device tree and build script for the V521
 patches/               kernel and build fixes, one .patch per change
 ```
 
@@ -84,7 +85,8 @@ use it.
 
 ## Contributing
 
-Contributions are welcome, especially a vetted recovery image for the V521. This repository
+Contributions are welcome, especially results from running the
+[TWRP hardware checklist](twrp/README.md#hardware-checklist) on a real V521. This repository
 never stores personal data or device identifiers. Hooks and CI enforce that, so read
 [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
 
