@@ -19,7 +19,7 @@ Tested on a V521 on stock Android 7.0 (V52120n). A later **Format Data** (Phase 
 | `nethunter`: `cannot touch 'kali-armhf/root/.version'` | Extraction failed, but the installer hides errors (`2> /dev/null \|\| :`) | See *extraction* below |
 | Extraction: `assertion "IS_IN_SYSENTER(tracee)" failed` | `proot`'s seccomp mode crashes on this 3.10 kernel | `export PROOT_NO_SECCOMP=1`, also in `~/.bashrc` |
 | Kali: `Temporary failure resolving 'http.kali.org'` | The rootfs ships no `/etc/resolv.conf` | Write one with public DNS servers |
-| `sudo`: `/usr/bin/sudo must be owned by uid 0` | The installer's post-setup steps never ran on a hand-extracted rootfs | Use `nethunter -r`, or re-run the installer keeping the rootfs |
+| `sudo`: `/usr/bin/sudo must be owned by uid 0` | The installer's post-setup steps never ran on a hand-extracted rootfs | Apply them by hand (see *sudo fix* below), or just use `nethunter -r` |
 
 ## Install
 
@@ -64,6 +64,22 @@ Tested on a V521 on stock Android 7.0 (V52120n). A later **Format Data** (Phase 
    ```sh
    nethunter -r 'apt update && apt full-upgrade -y'
    ```
+
+### sudo fix
+
+Only needed if the rootfs was extracted by hand (step 3), so the installer's post-setup never
+ran and `sudo` complains. Replace `10016` with your Termux id from `id -u`:
+
+```sh
+nethunter -r 'chmod +s /usr/bin/sudo /usr/bin/su; \
+  printf "kali ALL=(ALL:ALL) NOPASSWD: ALL\n" > /etc/sudoers.d/kali; chmod 440 /etc/sudoers.d/kali; \
+  usermod -u 10016 kali; groupmod -g 10016 kali'
+```
+
+`NOPASSWD` is standard for rootless Kali: the chroot's "root" is simulated by `proot` inside the
+Termux sandbox, so there is no real privilege boundary to guard. Matching the Kali user's id to
+Termux's keeps file ownership consistent between the two. Verified on Kali 2026.4
+(`sudo whoami` returns `root`).
 
 ## Use
 
