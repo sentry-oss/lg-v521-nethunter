@@ -46,7 +46,7 @@ Useful facts found along the way:
   `16344` (day 344 of 2016, 9 Dec), which matches V52120f's build date (inference).
 - **Anti-rollback:** 10c, 20f and 20l carry LG's ARB index 01, and a V52120n tablet reports
   ARB01 too (`ro.lge.swversion_arb`, checked 2026-12-19), so 20n to 20f is a same-index
-  downgrade. Same-ARB downgrades with LGUP worked for users (for example 20h to 20f). Forcing
+  downgrade. V52120f's own `build.prop`, read from the KDZ, also says `ARB01`. Same-ARB downgrades with LGUP worked for users (for example 20h to 20f). Forcing
   firmware past a higher ARB fuse can hard-brick, so read the value on each tablet first.
 - **Downgrade floor:** XDA users report that LGUP downgrades a V521 to V52120f but no further
   ([XDA: downgrade thread](https://forum.xda-developers.com/t/v521-downgrade-from-7-0-to-6-0.3558184/)).
@@ -61,8 +61,47 @@ Useful facts found along the way:
   The model DLL the 2017 V521 guides link (androidfilehost) is gone as of 2026-12-19.
   UPPERCUT, a launcher for LGUP 1.14, removes the need for a model DLL on the chipsets its
   readme lists (MSM8996/8994/8992/8976/8939/8916/8226). MSM8952 is not among them, so it may
-  not detect the V521; a patched `LGUP_common.dll`, the method the 2017 guides used, is still
-  mirrored and is pinned as a fallback ([LG flashing tools](downloads.md#lg-flashing-tools)).
+  not detect the V521. The V521's own model DLL is the fallback: the V52120f KDZ carries
+  `LGUP_c.dll`, validly signed by LG (see below). A patched V20 `LGUP_common.dll` is also
+  mirrored and pinned as a last resort ([LG flashing tools](downloads.md#lg-flashing-tools)).
+
+### What the V52120f KDZ contains
+
+Read on 2026-12-19 from the pinned `V52120f_00_1209.kdz` with
+[kdztools](https://github.com/ehem/kdztools) (commit `4eaa7f7`), without touching a tablet:
+
+- **Contents:** `V52120f_00.dz` (the firmware), `LGUP_c.dll` and `LGUP_c.dylib` (LGUP's model
+  library for Windows and macOS).
+- **`LGUP_c.dll`:** 2,934,440 bytes, version 1.0.28.11, valid and timestamped LG Electronics
+  Inc. signature (SHA-256 `74cdac72234162aa5d2f1ca21fc5787d2aaf5d5e5d1595fc22032e9d437000e2`).
+  `unkdz.py` extracts it under Python 3 without changes.
+- **System image:** `undz.py` stops on this DZ because the file header's reserved padding holds
+  2 non-zero bytes. With that one check turned into a warning (every chunk's MD5 and CRC32, and
+  the MD5 of all chunk headers, are still verified) and run under Python 2, it rebuilds slice 52
+  as a 3 GiB ext4 `system` image, read with `debugfs`:
+
+  | Value | V52120f |
+  |---|---|
+  | `ro.lge.swversion` / `ro.lge.swversion_arb` | `V52120f` / `ARB01` |
+  | `ro.build.version.security_patch` | `2016-12-01` |
+  | `ro.product.cpu.abilist` | `armeabi-v7a,armeabi` |
+  | `/system/bin/applypatch` | 152,196 bytes |
+  | `/system/bin/app_process32` | 22,040 bytes (`app_process` links to it) |
+  | `/system/bin/run-as` | 17,944 bytes |
+  | `/system/bin/install-recovery.sh` | 838 bytes |
+
+  These sizes match a V52120n tablet. recowvery cannot replace a file with a larger one, and
+  the 32-bit `recowvery-run-as` was 18,020 bytes, so the build trims it to 16,384
+  ([`sstrip_elf.py`](../twrp/sstrip_elf.py)); the trimmed binaries ran on a V52120n tablet
+  (usage output only). The security patch level alone does not settle whether
+  Dirty COW is fixed: Google gave that kernel fix its own level (2016-11-06), which a
+  `2016-12-01` claim does not imply. The XDA reports that V52120f still has the bug remain the
+  evidence until it is tried on a tablet.
+- **Boot image:** `init.rc` defines `service flash_recovery /system/bin/install-recovery.sh`
+  (class main, oneshot). The script checks the recovery partition against LG's stock image and,
+  if it differs, rebuilds stock recovery from `boot` plus `/system/recovery-from-boot.p` with
+  `applypatch`. That is the service recowvery uses, and the reason a custom recovery must be
+  booted before stock Android runs again.
 
 ## Option 2: LG download mode (LAF)
 
@@ -127,13 +166,10 @@ setup.
 
 ## Open questions
 
-- Does UPPERCUT 1.0.0.0 detect the V521 (MSM8952), or is the patched common DLL needed?
+- Does UPPERCUT 1.0.0.0 detect the V521 (MSM8952), or is the KDZ's `LGUP_c.dll` needed?
+- Is V52120f's kernel still affected by Dirty COW? XDA reports say yes; its 2016-12-01 patch
+  level does not settle it.
 - Does LGUP's Refurbish flash of V52120f keep the bootloader unlocked?
-- Is stock `/system/bin/run-as` on V52120f at least as large as the 32-bit `recowvery-run-as`?
-  recowvery cannot replace a file with a larger one. On V52120n it is 17,944 bytes; the build
-  trims `recowvery-run-as` from 18,020 to 16,384 bytes
-  ([`sstrip_elf.py`](../twrp/sstrip_elf.py)), and the trimmed binaries ran on a V52120n tablet
-  (2026-12-19, usage output only).
 - Is the DZ `unknown1` field a plain hash (repack might be fixable) or a keyed one (not fixable)?
 - Does V52120n download mode enforce per-partition signatures beyond the header hashes?
 - The LineageOS wiki lists install method `fastboot_nexus` for the V521, which assumes

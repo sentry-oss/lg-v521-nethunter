@@ -33,6 +33,7 @@ Android. recowvery does that on firmware that still has the Dirty COW kernel bug
 |---|---|
 | `V52120f_00_1209.kdz` | `scripts/fetch.sh firmware-stock` (SHA-256 pinned) |
 | LG USB driver, LGUP 1.14, UPPERCUT, patched common DLL | `scripts/fetch.sh lg-driver lgup uppercut lgup-dll-patched` (SHA-256 pinned; how each was checked is in [LG flashing tools](downloads.md#lg-flashing-tools)) |
+| The V521's LGUP model DLL | Inside the KDZ: `python3 unkdz.py -f V52120f_00_1209.kdz -x` with [kdztools](https://github.com/ehem/kdztools) writes `LGUP_c.dll` (LG-signed, version 1.0.28.11) |
 | usbipd-win | [GitHub releases](https://github.com/dorssel/usbipd-win/releases) or `winget install dorssel.usbipd-win` |
 | recowvery binaries (32-bit) | `bash twrp/build-recowvery.sh` in the build distro ([twrp/](../twrp/README.md)) |
 | TWRP image | `bash twrp/build-twrp.sh` |
@@ -40,10 +41,11 @@ Android. recowvery does that on firmware that still has the Dirty COW kernel bug
 
 The 2017 guide's own `LGUP_common.dll` and pre-rooted `.dz` downloads are dead links (checked
 2026-12-19). UPPERCUT starts LGUP with the device detected and no model DLL, but its readme
-does not list the V521's MSM8952, so it may not recognise the tablet. The pinned
-`lgup-dll-patched` package is the fallback: it holds a patched `LGUP_common.dll`, the method the
-2017 guide used. It is a modified LG file whose signature no longer matches, so use it only if
-UPPERCUT fails.
+does not list the V521's MSM8952, so it may not recognise the tablet. The fallback is the
+V521's own model DLL: the KDZ carries `LGUP_c.dll`, validly signed by LG. Installed as
+`LGUP_common.dll`, it is what the 2017 guide used, taken from the verified KDZ instead of its
+dead link. The pinned `lgup-dll-patched` package (a modified V20 DLL whose signature no longer
+matches) is a last resort.
 
 ## Steps
 
@@ -52,9 +54,11 @@ UPPERCUT fails.
    Manager should list an LG serial port under **Ports (COM & LPT)**. Start `UPPERCUT.exe`.
    - If LGUP shows the tablet, choose **Refurbish**, select the KDZ and start. It can sit at
      99 to 100% for a while; that is normal.
-   - If LGUP shows an unknown model, close it, copy only `LGUP_common.dll` from the
-     `lgup-dll-patched` zip into `C:\Program Files (x86)\LG Electronics\LGUP\model\common\`,
-     start `LGUP.exe` directly, and continue as above. Leave LGUP's own `LGUP.exe` in place.
+   - If LGUP shows an unknown model, close it, copy the KDZ's `LGUP_c.dll` to
+     `C:\Program Files (x86)\LG Electronics\LGUP\model\common\LGUP_common.dll` (create the
+     `common` folder if needed), start `LGUP.exe` directly, and continue as above. Only if that
+     fails too, try `LGUP_common.dll` from the `lgup-dll-patched` zip instead. Leave LGUP's own
+     `LGUP.exe` in place either way.
 2. **Set up the downgraded system.** Skip through setup, enable Developer options, then turn on
    **USB debugging**. Check that `adb shell getprop ro.build.version.security_patch` shows a 2016
    date, and that `ro.boot.flash.locked` is still `0`. If the flash re-locked the bootloader,
@@ -73,9 +77,9 @@ UPPERCUT fails.
      at least as large as its replacement. `build-recowvery.sh` trims the replacements to the
      bytes the loader uses (`recowvery-applypatch` 20,480 bytes, `recowvery-app_process32`
      16,384, `recowvery-run-as` 16,384); untrimmed, `recowvery-run-as` was 76 bytes too large.
-     For reference, a V52120n tablet has `applypatch` 152,196 bytes, `app_process32` 22,040 and
-     `run-as` 17,944. Stop and report it if a stock file on V52120f is smaller than its
-     replacement.
+     V52120f's system image (read from the KDZ) and a V52120n tablet both have `applypatch`
+     152,196 bytes, `app_process32` 22,040 and `run-as` 17,944, so all three fit. Stop and
+     report it if the tablet shows anything different.
    - `install-recovery.sh` must exist: recowvery works through the service that runs it. The
      shell user cannot read it, so `ls` reports `Permission denied` when it exists and
      `No such file` when it does not.
@@ -102,8 +106,9 @@ UPPERCUT fails.
    ```
 
 7. **Boot straight into TWRP** (`reboot recovery`, or the button combination in
-   [device.md](device.md#button-combinations)). Booting stock Android first can let it restore
-   the stock recovery. Then run the
+   [device.md](device.md#button-combinations)). Do not boot stock Android first: on every boot,
+   its `flash_recovery` service runs `install-recovery.sh`, which compares the recovery partition
+   with LG's stock image and rewrites it if they differ (checked in V52120f). Then run the
    [TWRP hardware checklist](../twrp/README.md#hardware-checklist).
 8. **Install LineageOS:** continue with [Phase 1](phase-1-lineageos.md) from step 7 (back up,
    Format Data, install). LineageOS also replaces the boot image recowvery modified.
