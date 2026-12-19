@@ -8,3 +8,8 @@
 lineage           lineage-14.1-20181124-nightly-v521-signed.zip          2cab08863f695aaedb221524ab7bd6763c08d495cd81f4c7893bb369b47e422f  https://archive.org/download/lineage-14.1-20181124-nightly-v521-signed/lineage-14.1-20181124-nightly-v521-signed.zip  https://b4.timschumi.net/lineage-archive/lineage-14.1-20181124-nightly-v521-signed.zip
 lineage-fallback  lineage-14.1-20180224-nightly-v521-signed.zip          d4c231cd62b31ed098181c2b5188151eed7525f54b1a8ee942a48c3957ef4596  https://b4.timschumi.net/lineage-archive/lineage-14.1-20180224-nightly-v521-signed.zip
 ubuntu-18.04-wsl  ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz  b04539d2412a711dd69738a736aa17626869b3cb23e21538961a96667c0b31a6  https://cloud-images.ubuntu.com/releases/bionic/release/ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz
+
+# Stock LG firmware, kept only as an unbrick safety net (flash with LGUP Refurbish from download mode).
+# Not pinned by LG (no official hash); this SHA-256 is of the archive.org copy, whose MD5 matches
+# both archive.org and lg-firmwares.com (checked 2026-12-19). Downloaded on demand, never committed.
+firmware-stock    V52120f_00_1209.kdz                                    64c4ab032c93188584629cedd361a86d46f77a83d167f2361660d1c68cd61d7c  https://archive.org/download/v-52120f-00-1209/V52120f_00_1209.kdz

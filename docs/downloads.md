@@ -58,14 +58,23 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 Once a file is chosen and its hash confirmed, add it to the manifest so everyone gets the same
 bytes.
 
-## Stock firmware (unverified)
+## Stock firmware (unbrick safety net)
 
 The Internet Archive item
 [`v-52120f-00-1209`](https://archive.org/details/v-52120f-00-1209) holds
-`V52120f_00_1209.kdz` (1,778,129,188 bytes, MD5 `a0c8e88960661197b3f0583de5f62cd6`), uploaded in
-2026 by an unknown user because LG's own downloads are gone. It is the only stock V521 KDZ found
-so far, for unbricking with LGUP. No official hash exists to check it against, so it is **not
-pinned** in the manifest. See [recovery.md](recovery.md).
+`V52120f_00_1209.kdz` (1,778,129,188 bytes), uploaded in 2026 because LG's own downloads are
+gone. It is kept only as an unbrick safety net: flash it with LGUP's *Refurbish* mode from
+download mode if the tablet is ever soft-bricked.
+
+LG publishes no official hash, but its MD5 (`a0c8e88960661197b3f0583de5f62cd6`) matches on two
+independent sources (archive.org and lg-firmwares.com), so the manifest pins it by the SHA-256
+of that copy (`64c4ab03…`). Fetch it on demand; it is never committed (`*.kdz` is git-ignored):
+
+```powershell
+.\scripts\fetch.ps1 firmware-stock
+```
+
+See [recovery.md](recovery.md) and the [recovery-install research](recovery-install-research.md).
 
 ## Keeping a second copy
 
