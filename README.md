@@ -60,7 +60,8 @@ to `.bad`; do not flash it. Then follow the phases in order, starting with
 ```text
 docs/                  one guide per phase, plus device facts, downloads and recovery
 manifest/downloads.txt pinned downloads: id, file name, SHA-256, URL
-scripts/               fetch.sh / fetch.ps1 (download + verify), get-platform-tools.ps1
+scripts/               fetch.sh / fetch.ps1 (download + verify), get-platform-tools.ps1,
+                       new-build-distro.ps1 (WSL2 build environment on any drive)
 tools/pii_scan.py      blocks personal data from entering the repository
 .githooks/             pre-commit, commit-msg and pre-push hooks that run the scanner
 patches/               kernel and build fixes, one .patch per change

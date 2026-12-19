@@ -66,61 +66,58 @@ Python 2, which Ubuntu 18.04 still provides, so import an Ubuntu 18.04 image dir
    swapFile=D:\\WSL\\swap.vhdx
    ```
 
-2. **Download the Ubuntu 18.04 WSL image** (SHA-256 checked against Ubuntu's published sum):
+   If any WSL distro is running, apply the file with `wsl --shutdown` (this stops all of them,
+   including Docker Desktop's).
+
+2. **Create the build distro** on the big drive with one script:
 
    ```powershell
-   .\scripts\fetch.ps1 ubuntu-18.04-wsl
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\scripts\new-build-distro.ps1 -Location D:\WSL\lineage-build
    ```
 
-3. **Import it onto the big drive** and open it:
+   It downloads the Ubuntu 18.04 WSL image (SHA-256 checked), imports it as `lineage-build`,
+   and runs [`build-distro-setup.sh`](../scripts/build-distro-setup.sh) inside it, which:
 
-   ```powershell
-   wsl --shutdown
-   wsl --import lineage-build D:\WSL\lineage-build .\downloads\ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz
-   wsl -d lineage-build
-   ```
+   - installs the packages from the
+     [LineageOS v521 build page](https://wiki.lineageos.org/devices/v521/build/), plus OpenJDK 8
+     and Python 2 for 14.1, and re-enables TLSv1/1.1 in Java as the wiki requires for 14.1
+   - installs `repo`, sets up ccache (50 GB) and `~/android`
+   - creates the user `builder` (passwordless sudo, since `wsl -u root` is always available anyway)
+   - writes `/etc/wsl.conf`, then restarts the distro and runs a health check
 
-4. **Create a normal user** (inside the distro, as root), then restart the distro:
+   If setup stops partway (a network error, for example), finish it without re-importing:
+   `.\scripts\new-build-distro.ps1 -Reuse`.
+
+3. **Open it** with `wsl -d lineage-build` and keep all sources in `~/android`, never under
+   `/mnt/c` or `/mnt/d`. Windows-drive mounts are slow and case-insensitive, and the Android
+   build breaks on them. To re-run the health check:
 
    ```bash
-   adduser builder && usermod -aG sudo builder
-   printf '[user]\ndefault=builder\n' > /etc/wsl.conf
-   exit
+   bash -l /mnt/d/LGXPAD/scripts/build-distro-setup.sh --check   # adjust to where you cloned the repo
    ```
 
-   ```powershell
-   wsl --terminate lineage-build
-   ```
+### Privacy settings in the build distro
 
-5. **Keep the source inside the distro** (`~/android`), never under `/mnt/c` or `/mnt/d`.
-   Windows-drive mounts are slow and case-insensitive, and the Android build breaks on them.
+By default WSL names a distro after your PC and appends your Windows `PATH`, which contains
+your Windows user name. Android and kernel builds embed the build host and user in
+`ro.build.host`, `ro.build.user` and `/proc/version`, so the setup script makes sure that
+anything you build here, and might later publish, carries neutral values:
 
-6. **Install the build tools.** Follow the package list on the
-   [LineageOS v521 build page](https://wiki.lineageos.org/devices/v521/build/) (OpenJDK 8 for
-   14.1), then install `repo`:
+| Setting | Where | Value |
+|---|---|---|
+| Hostname | `/etc/wsl.conf` `[network] hostname` | `lineage-build` |
+| Windows `PATH` | `/etc/wsl.conf` `[interop] appendWindowsPath` | `false` (also avoids build failures) |
+| Android build identity | `BUILD_USERNAME`, `BUILD_HOSTNAME` | `builder`, `lineage-build` |
+| Kernel build identity | `KBUILD_BUILD_USER`, `KBUILD_BUILD_HOST` | `builder`, `lineage-build` |
+| Git identity (local commits) | `~/.gitconfig` | `builder <builder@example.com>` |
 
-   ```bash
-   mkdir -p ~/bin && curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod a+x ~/bin/repo
-   echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
-   ```
-
-   Ubuntu 18.04 ships Python 3.6. If the current `repo` refuses to run, install a newer
-   Python 3 alongside it; the old Python 2 is still needed for the 14.1 build itself.
-
-7. **Set a git identity and enable ccache:**
-
-   ```bash
-   git config --global user.name "builder"
-   git config --global user.email "builder@example.com"
-   echo 'export USE_CCACHE=1' >> ~/.bashrc
-   ccache -M 50G
-   ```
-
-   This identity only labels local build commits and is never pushed. To contribute
-   upstream, use your GitHub no-reply address instead (see [CONTRIBUTING](../CONTRIBUTING.md)).
+The environment variables live in `/etc/profile.d/lg-x-pad-build.sh`. To push from inside the
+distro, use your GitHub no-reply address (see [CONTRIBUTING](../CONTRIBUTING.md)).
 
 ## Checkpoint
 
 - [ ] `adb version` and `fastboot --version` run on the flashing host
 - [ ] `adb devices` lists the tablet after you accept the prompt on its screen
-- [ ] (Phases 3 to 5) `wsl -d lineage-build` opens, and `df -h ~` shows the space you expect
+- [ ] (Phases 3 to 5) the health check shows hostname `lineage-build`, Java 1.8, Python 2.7,
+      a working `repo`, "Linux only" for PATH, and the free space you expect
