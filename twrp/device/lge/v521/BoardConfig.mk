@@ -29,10 +29,10 @@ BOARD_KERNEL_PAGESIZE := 2048
 BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.park=3 androidboot.bootdevice=7824900.sdhci lpm_levels.sleep_disabled=1 androidboot.selinux=permissive
 BOARD_MKBOOTIMG_ARGS := --ramdisk_offset 0x01000000 --tags_offset 0x00000100
 
-# Partitions (bytes). LineageOS lists the recovery partition as 64 MiB and TwrpBuilder's
-# stock-derived tree as 32 MiB; build to the smaller limit so the image fits either way.
+# Partitions (bytes). Boot and recovery measured on a V521 on stock 7.0: 65,536 sectors
+# of 512 bytes = 32 MiB each (the LineageOS cm-14.1 tree says 64 MiB, which is wrong here).
 BOARD_FLASH_BLOCK_SIZE := 131072
-BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
+BOARD_BOOTIMAGE_PARTITION_SIZE := 33554432
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3095707648
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 10711093248

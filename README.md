@@ -13,7 +13,7 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 
 | Phase | Result | Needs a Linux build host | Status |
 |---|---|---|---|
-| [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | Done (tablet USB untested) |
+| [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | Done |
 | [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP build: yes) | [TWRP built](twrp/README.md), untested |
 | [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | Planned |
 | [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |

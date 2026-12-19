@@ -42,11 +42,31 @@ Phase 4 needs these values to repack a boot image.
 | Kernel arch | `arm64`, DTB appended (`Image.gz-dtb`) |
 | Kernel base / page size / tags offset | `0x80000000` / `2048` / `0x00000100` |
 | Kernel cmdline | `androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.park=3 androidboot.bootdevice=7824900.sdhci lpm_levels.sleep_disabled=1` |
-| Boot / recovery partition | 64 MiB each |
+| Boot / recovery partition | 32 MiB each, measured on a V521 (the device tree says 64 MiB, which is wrong) |
 | System partition | 3,095,707,648 bytes (about 2.9 GiB) |
 | Userdata partition | 10,711,093,248 bytes (about 10 GiB) |
 | Cache partition | 914,120,704 bytes (about 872 MiB) |
 | Boot block device | `/dev/block/bootdevice/by-name/boot` |
+
+## Checking a tablet's state
+
+With USB debugging on and `adb` connected, these read-only commands show where a tablet stands:
+
+| Command | What it tells you |
+|---|---|
+| `adb shell getprop ro.boot.flash.locked` | `0` = bootloader unlocked, `1` = locked |
+| `adb shell getprop ro.boot.verifiedbootstate` | `orange` = unlocked, `green` = locked and verified |
+| `adb shell getprop ro.crypto.state` | `encrypted` means TWRP (without crypto) needs Format Data |
+| `adb shell getprop ro.build.version.release` | Android version (stock 7.0 is what LineageOS 14.1 expects) |
+
+On an unlocked V521, Developer options shows **Enable OEM unlock** switched on and greyed out.
+
+**LG USB quirk:** with USB debugging on, the tablet may still offer only file transfer, so
+`adb devices` lists nothing. Tap the USB notification and switch the mode (for example to
+*Charging only*); the tablet then re-offers debugging and asks to trust the computer.
+
+Do not paste `adb devices` output, `getprop` dumps or screenshots of *Hardware info* into
+issues: they contain the serial number, MAC address and account names.
 
 ## Constraints that shape the plan
 

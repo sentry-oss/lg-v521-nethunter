@@ -28,7 +28,7 @@ The image is written to `downloads/twrp-<version>-v521-<date>.img` with a `.sha2
 Before building, [`extract_kernel.py`](extract_kernel.py) checks that the ROM's boot image
 header (base, page size, offsets, command line) matches
 [`BoardConfig.mk`](device/lge/v521/BoardConfig.mk). The build refuses an image larger than
-32 MiB, the smaller of the two reported recovery partition sizes.
+32 MiB, the size of the V521's recovery partition.
 
 ## Where the values come from
 
@@ -74,5 +74,9 @@ Report results (pass or fail, with the TWRP log **after** running it through
   back up what you need before unlocking (unlocking wipes it anyway), then format Data in TWRP.
 - **Display settings are educated guesses** for an msm8952 panel: pixel format `RGBX_8888`,
   backlight at `/sys/class/leds/lcd-backlight/brightness` (TWRP auto-detects if that is wrong).
-- **Recovery partition size** is reported as 64 MiB by LineageOS and 32 MiB by TwrpBuilder.
-  The build stays under 32 MiB until the real value is confirmed on a tablet.
+- **Stock `/data` is encrypted** (`ro.crypto.state=encrypted`, block encryption, confirmed on a
+  V521 on 7.0), so Format Data is required before LineageOS goes on.
+
+Confirmed on a real V521: the recovery partition is 32 MiB (the build's limit), and the
+`modemst1`, `modemst2`, `fsg`, `fsc`, `persist`, `misc` and `encrypt` partitions that
+`recovery.fstab` uses all exist.

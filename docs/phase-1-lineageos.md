@@ -49,7 +49,9 @@ once it works. Whether the V521's bootloader accepts `fastboot boot` is unverifi
    unlock, which may mean 7.0 makes unlocking harder (unverified). Check step 2 again after
    updating, before going further.
 4. **Enable unlocking.** In Developer options, turn on **OEM unlock** and **USB debugging**.
-5. **Unlock the bootloader.** This erases the tablet.
+5. **Unlock the bootloader,** unless it already is: `adb shell getprop ro.boot.flash.locked`
+   returns `0` on an unlocked tablet, and the OEM unlock switch is then on and greyed out
+   (see [checking a tablet's state](device.md#checking-a-tablets-state)). Unlocking erases the tablet.
 
    ```sh
    adb reboot bootloader

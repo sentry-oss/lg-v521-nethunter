@@ -38,6 +38,10 @@ adb version
 If PowerShell says a script "is not digitally signed" or "running scripts is disabled", run the
 `Set-ExecutionPolicy -Scope Process Bypass` line first. It changes nothing outside that window.
 
+If `adb devices` lists nothing although USB debugging is on, switch the tablet's USB mode
+from its notification (for example to *Charging only*); see the
+[LG USB quirk](device.md#checking-a-tablets-state).
+
 The script checks that `adb.exe` and `fastboot.exe` carry a valid Google signature. If
 `fastboot devices` shows nothing while the tablet is in bootloader mode, install a USB driver
 for the bootloader interface (the Google USB driver or LG's mobile driver).
