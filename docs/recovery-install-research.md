@@ -129,8 +129,11 @@ setup.
 
 - Does UPPERCUT 1.0.0.0 detect the V521 (MSM8952), or is the patched common DLL needed?
 - Does LGUP's Refurbish flash of V52120f keep the bootloader unlocked?
-- Is stock `/system/bin/run-as` on V52120f at least as large as the 32-bit `recowvery-run-as`
-  (18,020 bytes)? recowvery cannot replace a file with a larger one.
+- Is stock `/system/bin/run-as` on V52120f at least as large as the 32-bit `recowvery-run-as`?
+  recowvery cannot replace a file with a larger one. On V52120n it is 17,944 bytes; the build
+  trims `recowvery-run-as` from 18,020 to 16,384 bytes
+  ([`sstrip_elf.py`](../twrp/sstrip_elf.py)), and the trimmed binaries ran on a V52120n tablet
+  (2026-12-19, usage output only).
 - Is the DZ `unknown1` field a plain hash (repack might be fixable) or a keyed one (not fixable)?
 - Does V52120n download mode enforce per-partition signatures beyond the header hashes?
 - The LineageOS wiki lists install method `fastboot_nexus` for the V521, which assumes

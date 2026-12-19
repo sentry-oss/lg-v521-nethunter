@@ -34,8 +34,9 @@ header (base, page size, offsets, command line) matches
 [`build-recowvery.sh`](build-recowvery.sh) reuses the same tree to build the four recowvery
 binaries that [install the image](../docs/install-twrp-recowvery.md). It pins the upstream
 sources to the commits this project tested, builds them for 32-bit ARM (stock V521 firmware is
-32-bit, while this tree's primary arch is arm64), checks each result with `file`, and leaves them
-with a `SHA256SUMS` in `~/recowvery-v521` inside WSL. They stay there because Windows Defender
+32-bit, while this tree's primary arch is arm64), trims the build metadata the loader never reads
+with [`sstrip_elf.py`](sstrip_elf.py) so each fits in the stock file it replaces, checks each
+result with `file`, and leaves them with a `SHA256SUMS` in `~/recowvery-v521` inside WSL. They stay there because Windows Defender
 removes `dirtycow` from Windows drives.
 
 ## Where the values come from

@@ -66,16 +66,21 @@ UPPERCUT fails.
                   /system/bin/install-recovery.sh /dev/block/bootdevice/by-name/recovery
    ```
 
-   - Stock V521 firmware is 32-bit, so expect `app_process32` (or a single `app_process`).
-     That is the file to replace in step 5.
+   - Stock V521 firmware is 32-bit: `app_process` is a link to `app_process32`, and there is no
+     `app_process64`. `app_process32` is the file to replace in step 5.
    - recowvery overwrites files in place and **cannot make a file bigger**: a smaller
      replacement is padded, a larger one is cut off and will not run. Each stock file must be
-     at least as large as its replacement (this project's build: `recowvery-applypatch`
-     22,120 bytes, `recowvery-app_process32` 18,024, `recowvery-run-as` 18,020). `run-as` is
-     the one most likely to be too small; stop and report it if so.
-   - `install-recovery.sh` must exist: recowvery works through the service that runs it.
-   - The last entry must be a link to a block device. That is the recovery partition step 6
-     writes.
+     at least as large as its replacement. `build-recowvery.sh` trims the replacements to the
+     bytes the loader uses (`recowvery-applypatch` 20,480 bytes, `recowvery-app_process32`
+     16,384, `recowvery-run-as` 16,384); untrimmed, `recowvery-run-as` was 76 bytes too large.
+     For reference, a V52120n tablet has `applypatch` 152,196 bytes, `app_process32` 22,040 and
+     `run-as` 17,944. Stop and report it if a stock file on V52120f is smaller than its
+     replacement.
+   - `install-recovery.sh` must exist: recowvery works through the service that runs it. The
+     shell user cannot read it, so `ls` reports `Permission denied` when it exists and
+     `No such file` when it does not.
+   - The last entry must be a link to a block device (`/dev/block/mmcblk0p18` on a V52120n
+     tablet). That is the recovery partition step 6 writes.
 4. **Push the files** from WSL, with the tablet attached as described in
    [getting the binaries to the tablet](#getting-the-binaries-to-the-tablet). From this
    repository's folder in the build distro:
@@ -112,16 +117,25 @@ Linux `adb`, after handing the tablet's USB connection to WSL with
 [usbipd-win](https://github.com/dorssel/usbipd-win), so the files never touch a Windows drive:
 
 1. In the build distro, once: `sudo apt install adb`.
-2. With the tablet booted and USB debugging on, find it in an administrator PowerShell and share
-   it (once per device):
+2. Stop any Windows `adb` server (`adb kill-server` with Windows platform-tools). It holds the
+   tablet's debugging interface, and attaching then fails with `Device busy`.
+3. Share the tablet, from an administrator PowerShell, while it is connected. Its USB ID depends
+   on the mode picked from its USB notification, and binding by ID survives replugging:
+
+   | Tablet USB mode | ID |
+   |---|---|
+   | Charging, with USB debugging on | `1004:61f9` |
+   | File transfer | `1004:633e` |
 
    ```powershell
-   usbipd list                     # the tablet shows as 1004:xxxx "LG G Pad X 8.0, ADB Interface"
-   usbipd bind --busid <busid>
+   usbipd list                          # find the tablet's ID and bus ID
+   usbipd bind --hardware-id 1004:61f9  # bind each ID while the tablet shows it
    ```
 
-3. Attach it to WSL (no administrator rights needed), then check it in the distro. Accept the
-   **Allow USB debugging?** prompt on the tablet the first time.
+   After a USB reset (a driver install, a replug, an attach) the tablet can fall back to a
+   charge-only state that Windows does not see at all. Pick a mode from its USB notification
+   again.
+4. Attach it to WSL (no administrator rights needed), then check it in the distro:
 
    ```powershell
    usbipd attach --wsl --busid <busid> --auto-attach
@@ -130,6 +144,10 @@ Linux `adb`, after handing the tablet's USB connection to WSL with
    ```sh
    sudo adb devices -l
    ```
+
+   Attaching resets the tablet's USB connection, and it may come back under its other ID. If
+   the first attach fails with `Device in error state`, run it again. Accept the
+   **Allow USB debugging?** prompt on the tablet; it only appears on an unlocked screen.
 
 `--auto-attach` re-attaches the tablet after each reboot, which recowvery needs. While it is
 attached, Windows cannot see it, so stop it (Ctrl+C, then `usbipd detach --busid <busid>`)

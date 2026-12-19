@@ -5,7 +5,8 @@
 # Android on firmware that still has the Dirty COW kernel bug (CVE-2016-5195). On the V521 that
 # means V52120f; see docs/install-twrp-recowvery.md. Stock V521 firmware is 32-bit only
 # (armeabi-v7a), so the 64-bit binaries other guides ship do not run on it. This script builds
-# them for the 32-bit side of the TWRP tree instead.
+# them for the 32-bit side of the TWRP tree instead, then trims build metadata the loader never
+# reads so each replacement fits in the stock file it overwrites (twrp/sstrip_elf.py).
 #
 # Run inside the lineage-build WSL distro, after twrp/build-twrp.sh has synced the tree:
 #
@@ -16,6 +17,7 @@
 # drive (detection Exploit:Linux/CVE-2016-5195), which is expected for this tool.
 set -euo pipefail
 
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tree="${TWRP_TREE:-$HOME/android/twrp}"
 out="${RECOWVERY_OUT:-$HOME/recowvery-v521}"
 
@@ -67,6 +69,16 @@ for b in "${binaries[@]}"; do
     echo "$b is not a 32-bit ARM binary: $(file -b "$bin/$b")" >&2; exit 1
   fi
   cp "$bin/$b" "$out/"
+done
+
+# recowvery cannot make the files it replaces any larger, and stock run-as (17,944 bytes on
+# V52120n) is smaller than the build's output. Drop the build metadata past the loaded
+# segments; code and data are untouched (see sstrip_elf.py).
+echo "== trim"
+( cd "$out" && python3 -I "$repo_dir/twrp/sstrip_elf.py" "${binaries[@]}" )
+for b in "${binaries[@]}"; do
+  file -b "$out/$b" | grep -q 'ELF 32-bit LSB.*ARM' || {
+    echo "$b is no longer a valid 32-bit ARM ELF after trimming" >&2; exit 1; }
 done
 ( cd "$out" && sha256sum "${binaries[@]}" | tee SHA256SUMS )
 echo "== done: ${#binaries[@]} binaries in $out"
