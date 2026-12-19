@@ -5,8 +5,8 @@
 #   scripts/fetch.sh lineage-fallback     # any id(s) from the manifest
 #   scripts/fetch.sh --list               # show what can be downloaded
 #
-# Interrupted downloads resume on the next run. A file whose hash does not match is
-# renamed to <file>.bad and must not be flashed.
+# Mirrors are tried in manifest order, and interrupted downloads resume on the next run.
+# A file whose hash does not match is renamed to <file>.bad and must not be flashed.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,7 +25,7 @@ case "${1:-}" in
   -l|--list) entries | awk '{ printf "%-18s %s\n", $1, $2 }'; exit 0 ;;
 esac
 
-retry=(--retry 10 --retry-delay 60)
+retry=(--retry 3 --retry-delay 30)
 curl --help all 2>/dev/null | grep -q -- '--retry-all-errors' && retry+=(--retry-all-errors)
 
 ids=("$@")
@@ -38,16 +38,22 @@ for id in "${ids[@]}"; do
   if [[ -z "$line" ]]; then
     echo "unknown id: $id (see --list)" >&2; status=1; continue
   fi
-  read -r _ file sha url <<<"$line"
+  read -r _ file sha rest <<<"$line"
+  read -r -a urls <<<"$rest"
   out="$dest/$file"
 
   if [[ -f "$out" && "$(sha256_of "$out")" == "$sha" ]]; then
     echo "ok        $file (already downloaded)"; continue
   fi
 
-  echo "fetching  $file"
-  if ! curl -fL "${retry[@]}" -C - -o "$out" "$url"; then
-    echo "incomplete $file - run again to resume" >&2; status=1; continue
+  fetched=0
+  for url in "${urls[@]}"; do
+    echo "fetching  $file from $(echo "$url" | cut -d/ -f3)"
+    if curl -fL "${retry[@]}" -C - -o "$out" "$url"; then fetched=1; break; fi
+    echo "          source failed; trying the next one" >&2
+  done
+  if (( !fetched )); then
+    echo "incomplete $file - every source failed; run again later to resume" >&2; status=1; continue
   fi
 
   got="$(sha256_of "$out")"

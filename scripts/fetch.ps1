@@ -3,8 +3,9 @@
   Download files listed in manifest\downloads.txt into downloads\ and verify their SHA-256.
 
 .DESCRIPTION
-  Interrupted downloads resume on the next run. A file whose hash does not match is
-  renamed to <file>.bad and must not be flashed. Works in Windows PowerShell 5.1 and 7.
+  Mirrors are tried in manifest order, and interrupted downloads resume on the next run.
+  A file whose hash does not match is renamed to <file>.bad and must not be flashed.
+  Works in Windows PowerShell 5.1 and 7.
 
 .EXAMPLE
   .\scripts\fetch.ps1
@@ -31,7 +32,7 @@ $dest = Join-Path $root 'downloads'
 
 $entries = Get-Content $manifest | Where-Object { $_ -notmatch '^\s*(#|$)' } | ForEach-Object {
     $f = $_.Trim() -split '\s+'
-    [pscustomobject]@{ Id = $f[0]; File = $f[1]; Sha256 = $f[2].ToLower(); Url = $f[3] }
+    [pscustomobject]@{ Id = $f[0]; File = $f[1]; Sha256 = $f[2].ToLower(); Urls = $f[3..($f.Count - 1)] }
 }
 if ($List) { $entries | Format-Table Id, File -AutoSize; return }
 
@@ -53,13 +54,18 @@ foreach ($want in $Id) {
         Write-Host "ok        $($e.File) (already downloaded)"; continue
     }
 
-    Write-Host "fetching  $($e.File)"
-    # curl draws its progress meter on stderr; Windows PowerShell 5.1 can turn that into
-    # terminating errors under 'Stop', so relax it for the native call and check the exit code.
-    $ErrorActionPreference = 'Continue'
-    & curl.exe -fL --retry 10 --retry-delay 60 --retry-all-errors -C - -o $out $e.Url
-    $ErrorActionPreference = 'Stop'
-    if ($LASTEXITCODE -ne 0) { Write-Warning "incomplete $($e.File) - run again to resume"; $failed++; continue }
+    $fetched = $false
+    foreach ($url in $e.Urls) {
+        Write-Host "fetching  $($e.File) from $(([uri]$url).Host)"
+        # curl draws its progress meter on stderr; Windows PowerShell 5.1 can turn that into
+        # terminating errors under 'Stop', so relax it for the native call and check the exit code.
+        $ErrorActionPreference = 'Continue'
+        & curl.exe -fL --retry 3 --retry-delay 30 --retry-all-errors -C - -o $out $url
+        $ErrorActionPreference = 'Stop'
+        if ($LASTEXITCODE -eq 0) { $fetched = $true; break }
+        Write-Warning "source failed; trying the next one"
+    }
+    if (-not $fetched) { Write-Warning "incomplete $($e.File) - every source failed; run again later to resume"; $failed++; continue }
 
     $got = Get-Sha256 $out
     if ($got -eq $e.Sha256) {

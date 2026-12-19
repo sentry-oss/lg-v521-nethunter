@@ -1,7 +1,10 @@
 # Files the fetch scripts can download. Every entry is pinned to a SHA-256 checked after download.
-# Columns (whitespace-separated): id  file  sha256  url
+# Columns (whitespace-separated): id  file  sha256  url  [mirror-url ...]
+# URLs are tried in order; any copy is accepted only if its SHA-256 matches.
 # Hashes match the SHA256SUMS file published by each source (checked 2026-12-19).
+# The Internet Archive copy of the LineageOS build is listed first: it is reliable and spares the
+# donation-funded LineageOS archive the bandwidth (its SHA-1 matches the archive's SHA1SUMS).
 
-lineage           lineage-14.1-20181124-nightly-v521-signed.zip          2cab08863f695aaedb221524ab7bd6763c08d495cd81f4c7893bb369b47e422f  https://b4.timschumi.net/lineage-archive/lineage-14.1-20181124-nightly-v521-signed.zip
+lineage           lineage-14.1-20181124-nightly-v521-signed.zip          2cab08863f695aaedb221524ab7bd6763c08d495cd81f4c7893bb369b47e422f  https://archive.org/download/lineage-14.1-20181124-nightly-v521-signed/lineage-14.1-20181124-nightly-v521-signed.zip  https://b4.timschumi.net/lineage-archive/lineage-14.1-20181124-nightly-v521-signed.zip
 lineage-fallback  lineage-14.1-20180224-nightly-v521-signed.zip          d4c231cd62b31ed098181c2b5188151eed7525f54b1a8ee942a48c3957ef4596  https://b4.timschumi.net/lineage-archive/lineage-14.1-20180224-nightly-v521-signed.zip
 ubuntu-18.04-wsl  ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz  b04539d2412a711dd69738a736aa17626869b3cb23e21538961a96667c0b31a6  https://cloud-images.ubuntu.com/releases/bionic/release/ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz

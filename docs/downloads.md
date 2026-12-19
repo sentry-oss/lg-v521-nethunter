@@ -27,10 +27,20 @@ The LineageOS hashes match the archive's
 [Ubuntu's SHA256SUMS](https://cloud-images.ubuntu.com/releases/bionic/release/SHA256SUMS)
 (both checked 2026-12-19).
 
-The only V521 LineageOS builds still online are on the **unofficial**
-[timschumi LineageOS archive](https://lineage-archive.timschumi.net/). The archive
-throttles busy files with `SlowDownRead` (HTTP 503 plus `Retry-After`). The fetch scripts wait
-and retry, and resume partial downloads.
+### Where the LineageOS builds come from
+
+The V521 builds survive in two places, and neither is official:
+
+- the [timschumi LineageOS archive](https://lineage-archive.timschumi.net/), which holds both
+  builds. It is a single donation-funded server; on 2026-12-19 its storage answered every
+  download with `SlowDownRead` (HTTP 503).
+- the [Internet Archive](https://archive.org/details/lineage-14.1-20181124-nightly-v521-signed),
+  which holds the 20181124 build. Its SHA-1 matches the archive's
+  [SHA1SUMS](https://lineage-archive.timschumi.net/SHA1SUMS).
+
+The manifest lists the Internet Archive first, which spares the volunteer archive's bandwidth.
+The fetch scripts try each source in order, retry briefly, resume partial downloads, and accept
+a copy only if its SHA-256 matches.
 
 LineageOS builds are also signed. To check the signature as well as the hash, see
 [Verifying builds](https://wiki.lineageos.org/verifying-builds).
@@ -48,7 +58,17 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 Once a file is chosen and its hash confirmed, add it to the manifest so everyone gets the same
 bytes.
 
+## Stock firmware (unverified)
+
+The Internet Archive item
+[`v-52120f-00-1209`](https://archive.org/details/v-52120f-00-1209) holds
+`V52120f_00_1209.kdz` (1,778,129,188 bytes, MD5 `a0c8e88960661197b3f0583de5f62cd6`), uploaded in
+2026 by an unknown user because LG's own downloads are gone. It is the only stock V521 KDZ found
+so far, for unbricking with LGUP. No official hash exists to check it against, so it is **not
+pinned** in the manifest. See [recovery.md](recovery.md).
+
 ## Keeping a second copy
 
-The archive is a single point of failure. Once the ROM is downloaded and verified, mirror it
-(for example to the Internet Archive) with its SHA-256, and add the mirror to the manifest.
+Both LineageOS sources could disappear. The 20180224 fallback build exists only on the
+volunteer archive. Once it is downloaded and verified, consider mirroring it to the Internet
+Archive and adding that URL to the manifest.

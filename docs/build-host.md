@@ -29,10 +29,14 @@ flashing station (`sudo apt install adb fastboot`).
 **Windows:** no installer, nothing on C:.
 
 ```powershell
+Set-ExecutionPolicy -Scope Process Bypass                # allow the unsigned scripts, this window only
 .\scripts\get-platform-tools.ps1
 $env:Path = "$PWD\downloads\platform-tools;$env:Path"   # this window only
 adb version
 ```
+
+If PowerShell says a script "is not digitally signed" or "running scripts is disabled", run the
+`Set-ExecutionPolicy -Scope Process Bypass` line first. It changes nothing outside that window.
 
 The script checks that `adb.exe` and `fastboot.exe` carry a valid Google signature. If
 `fastboot devices` shows nothing while the tablet is in bootloader mode, install a USB driver

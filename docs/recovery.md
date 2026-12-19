@@ -4,11 +4,11 @@ Each risk below has a fallback that leaves the tablet usable.
 
 | Risk | Fallback |
 |---|---|
-| Archive download keeps failing (`SlowDownRead`, HTTP 503) | Run the fetch script again; it resumes and honours the server's retry delay. Otherwise use the `lineage-fallback` build, or build from source (Phase 3). |
+| Download keeps failing (`SlowDownRead`, HTTP 503) | The fetch scripts try every listed source, and the Internet Archive copy comes first. Run again later to resume, or build from source (Phase 3). |
 | Hash mismatch | Do not flash. The fetch scripts rename the file to `.bad`; delete it and download again. |
 | No working recovery image | See the [Phase 1 blocker](phase-1-lineageos.md#recovery-image-blocker). |
 | Bootloop after installing LineageOS | Boot to recovery (Volume Down + Power, release Power at the LG logo, then hold it again), wipe, and reflash. |
-| Soft brick, no recovery | Restore stock with LGUP and a V521 KDZ in download mode. A trustworthy KDZ source is still to be found. |
+| Soft brick, no recovery | Restore stock with LGUP and a V521 KDZ in download mode. The only KDZ found so far is an [unverified Internet Archive upload](downloads.md#stock-firmware-unverified). |
 | NetHunter app fails on Android 7.1 | Use an older generic arm64 NetHunter release. |
 | Kernel will not compile | Stay on NetHunter Lite (Phase 2). Fix one error at a time, and check Kali's patch notes for 3.x kernels. |
 | Custom kernel bootloops | Restore the `boot` partition from the TWRP backup. |

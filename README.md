@@ -37,6 +37,7 @@ Full specs, button combinations and build values: [docs/device.md](docs/device.m
 **Windows (PowerShell)**, from the repository folder:
 
 ```powershell
+Set-ExecutionPolicy -Scope Process Bypass   # allow these unsigned scripts in this window only
 .\scripts\fetch.ps1 -List            # what can be downloaded
 .\scripts\fetch.ps1                  # LineageOS 14.1, SHA-256 checked
 .\scripts\get-platform-tools.ps1     # adb + fastboot, no install needed
