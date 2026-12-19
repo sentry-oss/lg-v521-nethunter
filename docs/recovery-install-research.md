@@ -66,18 +66,48 @@ Useful facts found along the way:
   No V521 reports, success or failure, were found.
 - LGUP's *Partition DL* mode takes LG-format firmware files, not a raw image.
 
-## How V521 owners installed TWRP in 2016 to 2018
+## Option 3: repack a KDZ with TWRP and flash it with LGUP
 
-Every documented route first rooted stock Android (by means outside this project's scope),
-then wrote the recovery image from Android with an app such as Flashify or with `dd`. The
-Marshmallow-era root also used a community-modified firmware image flashed with LGUP's
-*Upgrade* mode, which shows LGUP will write modified image content to this tablet.
+**Verdict: unlikely to work.** Studied with [`kdztools`](https://github.com/ehem/kdztools)
+(unpacks and rebuilds KDZ/DZ firmware).
 
-## Remaining ideas
+- A KDZ holds one DZ plus LGUP helper files; the DZ holds per-partition "chunks". Integrity
+  data: each chunk carries an MD5 and a CRC32 of its data, and the DZ header carries an MD5 of
+  all chunk headers. `kdztools` recomputes all of these when it rebuilds a package.
+- **But the DZ header also has fields the tool's authors could never reproduce**
+  (`unknown1`, and a `kdz_extras` blob on newer firmware), which they suspect is a signature or
+  a keyed hash. The `kdztools` README states plainly that rebuilt KDZ files "haven't been shown
+  to work," and that if the unknown field is a keyed hash, fixing it is "impossible."
+- No case was found, on the V521 or any 2016-era LG MSM8952 device (G5, V20, G Pad, K-series),
+  of a **modified** KDZ carrying a custom recovery being flashed with LGUP. LGUP's documented
+  role on these devices is restoring **stock** firmware.
 
-- **Repack TWRP into an LG firmware package and flash it with LGUP.** There is precedent on
-  this model (above), the bootloader is unlocked so it should boot an unsigned recovery, and
-  repacking the *same* version the tablet runs avoids anti-rollback questions. Untested; a
-  failed flash is normally recoverable from download mode with a stock KDZ.
-- **Confirm what 20n's anti-rollback value is**, before any firmware change.
-- **Check whether LG's update servers still serve V521 firmware** (LG Bridge).
+So a stock V52120f/V52120n KDZ is still worth keeping as an unbrick safety net (flash with
+LGUP's *Refurbish* mode from download mode), but repacking TWRP into one is not a promising
+route.
+
+## How V521 owners actually installed TWRP in 2016 to 2018
+
+Correction to an earlier draft of this page: the documented V521 routes used LGUP only to flash
+**stock** firmware (for example `V52120f_00_1209.kdz`), and then installed TWRP and root with a
+**software exploit**, which is outside this project's scope. The sibling T-Mobile V10/V20 route
+wrote TWRP to the `laf` partition using an exploit in LG's download mode (lglaf / "LafSploit"),
+then flashed recovery from inside TWRP. Every documented path to a custom recovery on this
+device family went through an exploit; none used a repacked KDZ.
+
+## Where this leaves us
+
+No **non-exploit, owner-side** method to write a custom recovery to this tablet, on its current
+firmware, has turned up. The fastboot route is blocked on the device, the KDZ-repack route is
+blocked by an unsolved verification field, and the download-mode route needs an exploit. The
+honest options are: keep the exploit-based paths out of scope and run the tablet with
+[NetHunter Rootless](nethunter-rootless.md) on stock, or treat a custom recovery as a research
+problem still to be solved.
+
+## Open questions
+
+- Is the DZ `unknown1` field a plain hash (repack might be fixable) or a keyed one (not fixable)?
+- Does V52120n download mode enforce per-partition signatures beyond the header hashes?
+- The LineageOS wiki lists install method `fastboot_nexus` for the V521, which assumes
+  `fastboot flash` works. On V52120n it does not (tested). Which build/firmware did the wiki
+  assume? The maintainer may simply never have tested it.
