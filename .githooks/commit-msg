@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse commit messages that contain personal data. See CONTRIBUTING.md.
+. "$(dirname "$0")/_python.sh"
+exec "$PY" "$SCAN" --message "$1"

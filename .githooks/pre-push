@@ -1,0 +1,11 @@
+#!/bin/sh
+# Last line of defence: re-scan every commit, message and file version about to be pushed,
+# including ones made before the hooks were enabled. See CONTRIBUTING.md.
+. "$(dirname "$0")/_python.sh"
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in
+    *[!0]*) "$PY" "$SCAN" --history "$local_sha" || status=1 ;;  # skip branch deletions (all zeros)
+  esac
+done
+exit $status

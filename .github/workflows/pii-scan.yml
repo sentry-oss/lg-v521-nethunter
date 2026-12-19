@@ -1,0 +1,21 @@
+name: PII scan
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history: personal data must not exist in any commit
+
+      - name: Scan every commit, message and file version
+        env:
+          PII_DENYLIST: ${{ secrets.PII_DENYLIST }}
+        run: python3 tools/pii_scan.py --history HEAD --all

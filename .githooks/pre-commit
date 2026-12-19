@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse commits whose files or author identity contain personal data. See CONTRIBUTING.md.
+. "$(dirname "$0")/_python.sh"
+exec "$PY" "$SCAN" --staged

@@ -1,0 +1,22 @@
+# Risks, fallbacks and unbricking
+
+Each risk below has a fallback that leaves the tablet usable.
+
+| Risk | Fallback |
+|---|---|
+| Archive download keeps failing (`SlowDownRead`, HTTP 503) | Run the fetch script again; it resumes and honours the server's retry delay. Otherwise use the `lineage-fallback` build, or build from source (Phase 3). |
+| Hash mismatch | Do not flash. The fetch scripts rename the file to `.bad`; delete it and download again. |
+| No working recovery image | See the [Phase 1 blocker](phase-1-lineageos.md#recovery-image-blocker). |
+| Bootloop after installing LineageOS | Boot to recovery (Volume Down + Power, release Power at the LG logo, then hold it again), wipe, and reflash. |
+| Soft brick, no recovery | Restore stock with LGUP and a V521 KDZ in download mode. A trustworthy KDZ source is still to be found. |
+| NetHunter app fails on Android 7.1 | Use an older generic arm64 NetHunter release. |
+| Kernel will not compile | Stay on NetHunter Lite (Phase 2). Fix one error at a time, and check Kali's patch notes for 3.x kernels. |
+| Custom kernel bootloops | Restore the `boot` partition from the TWRP backup. |
+| Storage fills up | Use the minimal rootfs, move captures off the tablet, and install tools on demand. |
+
+## Before any flashing step
+
+- Keep TWRP backups of stock `boot` and EFS **off the tablet** before wiping (Phase 1, step 6).
+- Never put those backups in this repository. EFS holds the IMEI, and the PII scanner blocks
+  backup files.
+- Charge to 60% or more, and stop if the battery or back cover is swollen.

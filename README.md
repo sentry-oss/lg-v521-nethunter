@@ -1,0 +1,107 @@
+# LG G Pad X 8.0 (V521) revival
+
+Bring a 2016 T-Mobile LG G Pad X 8.0 back into service: LineageOS 14.1 first, then root and
+Kali NetHunter, and finally a custom NetHunter kernel built for this tablet.
+
+Every phase leaves a working tablet, so the project can stop at any point and still be useful.
+
+> [!NOTE]
+> **Status: planning.** Phase 1 is blocked on a recovery image, because there is no official
+> TWRP for the V521 ([details](docs/phase-1-lineageos.md#recovery-image-blocker)).
+
+## Roadmap
+
+| Phase | Result | Needs a Linux build host | Status |
+|---|---|---|---|
+| [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | In progress |
+| [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No | Blocked: recovery |
+| [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | Planned |
+| [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
+| [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | Planned |
+| [5](docs/phase-5-package-and-test.md) | NetHunter installer for the V521, flashed and tested | Yes | Planned |
+
+## The tablet
+
+| | |
+|---|---|
+| Codename | `v521` (T-Mobile) |
+| SoC | Snapdragon 617 (MSM8952), arm64 |
+| RAM / storage | 2 GB / 16 GB + microSD |
+| Stock / newest OS | Android 6.0.1 / LineageOS 14.1 (Android 7.1) |
+| Kernel | Linux 3.10 |
+
+Full specs, button combinations and build values: [docs/device.md](docs/device.md).
+
+## Quick start
+
+**Windows (PowerShell)**, from the repository folder:
+
+```powershell
+.\scripts\fetch.ps1 -List            # what can be downloaded
+.\scripts\fetch.ps1                  # LineageOS 14.1, SHA-256 checked
+.\scripts\get-platform-tools.ps1     # adb + fastboot, no install needed
+```
+
+**Linux, WSL or Kali:**
+
+```bash
+scripts/fetch.sh --list
+scripts/fetch.sh
+sudo apt install adb fastboot
+```
+
+Downloads land in `downloads/`, which git ignores. A file that fails its hash check is renamed
+to `.bad`; do not flash it. Then follow the phases in order, starting with
+[Phase 0](docs/build-host.md).
+
+## Repository layout
+
+```text
+docs/                  one guide per phase, plus device facts, downloads and recovery
+manifest/downloads.txt pinned downloads: id, file name, SHA-256, URL
+scripts/               fetch.sh / fetch.ps1 (download + verify), get-platform-tools.ps1
+tools/pii_scan.py      blocks personal data from entering the repository
+.githooks/             pre-commit, commit-msg and pre-push hooks that run the scanner
+patches/               kernel and build fixes, one .patch per change
+```
+
+## Safety
+
+- Unlocking the bootloader **erases the tablet**.
+- Never flash a file that failed its hash check.
+- Keep backups of stock `boot` and EFS off the tablet, and out of this repository.
+- The battery dates from about 2016. If it or the back cover is swollen, stop.
+
+Recovery paths for each risk are in [docs/recovery.md](docs/recovery.md).
+
+## Responsible use
+
+Kali NetHunter is a penetration-testing platform. Use it only on devices and networks you own,
+or have written permission to test. You are responsible for complying with the law where you
+use it.
+
+## Contributing
+
+Contributions are welcome, especially a vetted recovery image for the V521. This repository
+never stores personal data or device identifiers. Hooks and CI enforce that, so read
+[CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
+
+## Credits and references
+
+- [LineageOS wiki: v521](https://wiki.lineageos.org/devices/v521), with
+  [install](https://wiki.lineageos.org/devices/v521/install/) and
+  [build](https://wiki.lineageos.org/devices/v521/build/) guides
+- [LineageOS device tree](https://github.com/LineageOS/android_device_lge_v521) and
+  [kernel](https://github.com/LineageOS/android_kernel_lge_msm8952)
+- [LineageOS build archive](https://lineage-archive.timschumi.net/) by timschumi, the last host of
+  V521 builds
+- Kali NetHunter: [documentation](https://www.kali.org/docs/nethunter/),
+  [installing](https://www.kali.org/docs/nethunter/installing-nethunter),
+  [porting with the kernel builder](https://www.kali.org/docs/nethunter/porting-nethunter-kernel-builder/),
+  [patching the kernel](https://www.kali.org/docs/nethunter/nethunter-kernel-1-patching),
+  [kernel list](https://stats.nethunter.com/kernels.html)
+
+## License
+
+The scripts and documentation here are [MIT licensed](LICENSE). Downloaded files keep their own
+licenses. This repository never redistributes ROMs, firmware or vendor blobs.

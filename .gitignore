@@ -1,0 +1,67 @@
+# Everything the scripts download (ROMs, recovery images, platform-tools, rootfs).
+downloads/
+
+# Device images, firmware and backups. TWRP backups include EFS, which holds the IMEI.
+*.zip
+*.img
+*.kdz
+*.dz
+*.tot
+*.apk
+*.tar
+*.tar.*
+*.tgz
+*.7z
+*.xz
+*.lz4
+*.win
+*.win[0-9][0-9][0-9]
+*.win.sha2
+TWRP/
+backups/
+*.bad
+
+# Build output and proprietary vendor blobs (not redistributable).
+out/
+vendor/
+
+# Anything that can identify a device, a network or a person.
+*.log
+logcat*
+dmesg*
+getprop*
+bugreport*
+last_kmsg*
+tombstone*
+*.pcap
+*.pcapng
+*.cap
+*.hccapx
+*.22000
+wpa_supplicant*.conf
+*.ovpn
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.kdbx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+
+# Private notes that stay on this machine.
+local/
+*.local.md
+
+# OS and editor clutter.
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+__pycache__/
