@@ -17,3 +17,15 @@ magisk            Magisk-v31.1.apk                                       89cefac
 # Not pinned by LG (no official hash); this SHA-256 is of the archive.org copy, whose MD5 matches
 # both archive.org and lg-firmwares.com (checked 2026-12-19). Downloaded on demand, never committed.
 firmware-stock    V52120f_00_1209.kdz                                    64c4ab032c93188584629cedd361a86d46f77a83d167f2361660d1c68cd61d7c  https://archive.org/download/v-52120f-00-1209/V52120f_00_1209.kdz
+
+# LG flashing tools, for the V52120f downgrade (docs/install-twrp-recowvery.md). LG never published
+# LGUP, and UPPERCUT's original host is gone, so these are pinned to RootJunkysDL's copies after
+# checking them on 2026-12-19 (details in docs/downloads.md#lg-flashing-tools):
+#   lgup       MD5 matches the one HighOnAndroid publishes; LGUP.exe inside carries a valid LG signature
+#   lg-driver  valid LG Electronics code signature (WHQL)
+#   uppercut   unsigned; Defender-clean; its readme does not list the V521's MSM8952
+#   lgup-dll-patched  modified LG files (signature no longer matches); fallback only, Defender-clean
+lgup              LGUP_Store_Frame_Ver_1_14_3.msi                        1a8f1bf03cf6c43d587d8c580ba21cdfc9cf20151cbc413383471e2b91647e45  https://rootjunkysdl.com/?file=LG%20G6/Retail%20Unit/LGUP_Store_Frame_Ver_1_14_3.msi
+lg-driver         LGMobileDriver_WHQL_Ver_4.8.0.exe                      2b0b3dadbd35fe4cbd15b262196b082e561c8587d40d97e0fae3789d1777afe8  https://rootjunkysdl.com/?file=Android%20Drivers/LG/LGMobileDriver_WHQL_Ver_4.8.0.exe
+uppercut          UPPERCUT_1.0.0.0.zip                                   6fdbda289d4d8b45ec551afa446791fa3c13047ec0c36c6c0d0f25e9cf52f219  https://rootjunkysdl.com/?file=LG%20G6/Retail%20Unit/UPPERCUT_1.0.0.0.zip
+lgup-dll-patched  LGUP_V20dll_Patched.zip                                ac7d934ed3c00cbed19256f9cea28bfa969c447d3b36b773fb115a0975ce25da  https://rootjunkysdl.com/?file=LG%20G6/Retail%20Unit/LGUP_V20dll_Patched.zip

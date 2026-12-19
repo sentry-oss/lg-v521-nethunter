@@ -58,9 +58,11 @@ Useful facts found along the way:
 - **LGUP:** needs LG's USB drivers and a model DLL; LGUP 1.14 or 1.16 is commonly used.
   Flashes have stalled at 2 to 10% on some PCs (errors 0x2BC / 0x80000121) and were
   recovered by retrying from download mode on another PC. Windows 11 support is unverified.
-  The model DLL the 2017 V521 guides link (androidfilehost) is gone as of 2026-12-19;
-  UPPERCUT, a launcher for LGUP 1.14, removes the need for it and lists MSM8952 devices among
-  those it supports.
+  The model DLL the 2017 V521 guides link (androidfilehost) is gone as of 2026-12-19.
+  UPPERCUT, a launcher for LGUP 1.14, removes the need for a model DLL on the chipsets its
+  readme lists (MSM8996/8994/8992/8976/8939/8916/8226). MSM8952 is not among them, so it may
+  not detect the V521; a patched `LGUP_common.dll`, the method the 2017 guides used, is still
+  mirrored and is pinned as a fallback ([LG flashing tools](downloads.md#lg-flashing-tools)).
 
 ## Option 2: LG download mode (LAF)
 
@@ -111,8 +113,9 @@ TWRP. None of the documented paths used a repacked KDZ.
 
 The workable route, all owner-side and with public tools:
 
-1. **Downgrade** V52120n to V52120f with LGUP and UPPERCUT. Both are ARB01, so the downgrade
-   does not cross an anti-rollback index.
+1. **Downgrade** V52120n to V52120f with LGUP (through UPPERCUT, or the patched common DLL if
+   UPPERCUT does not detect the tablet). Both are ARB01, so the downgrade does not cross an
+   anti-rollback index.
 2. **Write TWRP with recowvery** on V52120f. Stock firmware is 32-bit, so this repository
    builds the binaries for 32-bit ARM ([`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh));
    the 64-bit builds other guides ship do not run on it.
@@ -124,6 +127,7 @@ setup.
 
 ## Open questions
 
+- Does UPPERCUT 1.0.0.0 detect the V521 (MSM8952), or is the patched common DLL needed?
 - Does LGUP's Refurbish flash of V52120f keep the bootloader unlocked?
 - Is stock `/system/bin/run-as` on V52120f at least as large as the 32-bit `recowvery-run-as`
   (18,020 bytes)? recowvery cannot replace a file with a larger one.

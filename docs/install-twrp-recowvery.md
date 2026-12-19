@@ -32,21 +32,29 @@ Android. recowvery does that on firmware that still has the Dirty COW kernel bug
 | File | How to get it |
 |---|---|
 | `V52120f_00_1209.kdz` | `scripts/fetch.sh firmware-stock` (SHA-256 pinned) |
-| LG USB drivers | LG's support site ("LG Mobile Driver") |
-| LGUP 1.14 and UPPERCUT 1.0.0.0 | Community mirrors only. There is no official download and no published hash, so scan the files and note their hashes. |
+| LG USB driver, LGUP 1.14, UPPERCUT, patched common DLL | `scripts/fetch.sh lg-driver lgup uppercut lgup-dll-patched` (SHA-256 pinned; how each was checked is in [LG flashing tools](downloads.md#lg-flashing-tools)) |
+| usbipd-win | [GitHub releases](https://github.com/dorssel/usbipd-win/releases) or `winget install dorssel.usbipd-win` |
 | recowvery binaries (32-bit) | `bash twrp/build-recowvery.sh` in the build distro ([twrp/](../twrp/README.md)) |
 | TWRP image | `bash twrp/build-twrp.sh` |
 | LineageOS 14.1 | `scripts/fetch.sh lineage` |
 
-The 2017 guide's patched `LGUP_common.dll` and pre-rooted `.dz` downloads are dead links
-(checked 2026-12-19). UPPERCUT replaces the model DLL: it starts LGUP with the tablet already
-detected, and needs LGUP 1.14 installed in its default location.
+The 2017 guide's own `LGUP_common.dll` and pre-rooted `.dz` downloads are dead links (checked
+2026-12-19). UPPERCUT starts LGUP with the device detected and no model DLL, but its readme
+does not list the V521's MSM8952, so it may not recognise the tablet. The pinned
+`lgup-dll-patched` package is the fallback: it holds a patched `LGUP_common.dll`, the method the
+2017 guide used. It is a modified LG file whose signature no longer matches, so use it only if
+UPPERCUT fails.
 
 ## Steps
 
-1. **Downgrade to V52120f.** Install the LG drivers and LGUP 1.14, then start `UPPERCUT.exe`.
-   Power the tablet off, hold Volume Up and plug in USB to enter download mode. In LGUP choose
-   **Refurbish**, select the KDZ and start. It can sit at 99 to 100% for a while; that is normal.
+1. **Downgrade to V52120f.** Install the LG driver and LGUP 1.14 (both need administrator
+   rights). Power the tablet off, hold Volume Up and plug in USB to enter download mode; Device
+   Manager should list an LG serial port under **Ports (COM & LPT)**. Start `UPPERCUT.exe`.
+   - If LGUP shows the tablet, choose **Refurbish**, select the KDZ and start. It can sit at
+     99 to 100% for a while; that is normal.
+   - If LGUP shows an unknown model, close it, copy only `LGUP_common.dll` from the
+     `lgup-dll-patched` zip into `C:\Program Files (x86)\LG Electronics\LGUP\model\common\`,
+     start `LGUP.exe` directly, and continue as above. Leave LGUP's own `LGUP.exe` in place.
 2. **Set up the downgraded system.** Skip through setup, enable Developer options, then turn on
    **USB debugging**. Check that `adb shell getprop ro.build.version.security_patch` shows a 2016
    date, and that `ro.boot.flash.locked` is still `0`. If the flash re-locked the bootloader,
@@ -68,10 +76,12 @@ detected, and needs LGUP 1.14 installed in its default location.
    - `install-recovery.sh` must exist: recowvery works through the service that runs it.
    - The last entry must be a link to a block device. That is the recovery partition step 6
      writes.
-4. **Push the files** (see [getting the binaries to the tablet](#getting-the-binaries-to-the-tablet)):
+4. **Push the files** from WSL, with the tablet attached as described in
+   [getting the binaries to the tablet](#getting-the-binaries-to-the-tablet). From this
+   repository's folder in the build distro:
 
    ```sh
-   adb push dirtycow recowvery-applypatch recowvery-app_process32 recowvery-run-as /data/local/tmp/
+   adb push ~/recowvery-v521/dirtycow ~/recowvery-v521/recowvery-* /data/local/tmp/
    adb push downloads/twrp-<version>-v521-<date>.img /sdcard/twrp.img
    ```
 
@@ -97,13 +107,36 @@ detected, and needs LGUP 1.14 installed in its default location.
 
 Windows Defender removes `dirtycow` as soon as it is written to a Windows drive (detection
 `Exploit:Linux/CVE-2016-5195`). That is expected for this tool, and it is why
-`build-recowvery.sh` leaves its output in `~/recowvery-v521` inside WSL. Windows `adb` needs
-the files on a Windows drive, so pick one:
+`build-recowvery.sh` leaves its output in `~/recowvery-v521` inside WSL. Push from there with
+Linux `adb`, after handing the tablet's USB connection to WSL with
+[usbipd-win](https://github.com/dorssel/usbipd-win), so the files never touch a Windows drive:
 
-- Add a Defender exclusion for one folder, copy the four binaries there, push them, then remove
-  the exclusion.
-- Run Linux `adb` inside WSL and attach the tablet's USB connection to WSL with
-  [usbipd-win](https://github.com/dorssel/usbipd-win), so the files never touch a Windows drive.
+1. In the build distro, once: `sudo apt install adb`.
+2. With the tablet booted and USB debugging on, find it in an administrator PowerShell and share
+   it (once per device):
+
+   ```powershell
+   usbipd list                     # the tablet shows as 1004:xxxx "LG G Pad X 8.0, ADB Interface"
+   usbipd bind --busid <busid>
+   ```
+
+3. Attach it to WSL (no administrator rights needed), then check it in the distro. Accept the
+   **Allow USB debugging?** prompt on the tablet the first time.
+
+   ```powershell
+   usbipd attach --wsl --busid <busid> --auto-attach
+   ```
+
+   ```sh
+   sudo adb devices -l
+   ```
+
+`--auto-attach` re-attaches the tablet after each reboot, which recowvery needs. While it is
+attached, Windows cannot see it, so stop it (Ctrl+C, then `usbipd detach --busid <busid>`)
+before using LGUP, and check that `usbipd list` no longer shows it as attached.
+
+If you would rather not use usbipd, add a Windows Defender exclusion for one folder, copy the
+four binaries there, push them with Windows `adb`, then remove the exclusion.
 
 ## If it goes wrong
 

@@ -30,6 +30,23 @@ the Magisk hash matches the digest GitHub publishes for the
 [v31.1 release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) (all checked
 2026-12-19). Magisk v31.1 needs Android 7.0 or later (minSdk 24), so it runs on LineageOS 14.1.
 
+### LG flashing tools
+
+Needed only for the V52120f downgrade in
+[Installing TWRP with recowvery](install-twrp-recowvery.md). LG never published LGUP, and
+UPPERCUT's original host (Codefire) is gone, so there is no official source or official hash.
+These ids are pinned to the copies on [RootJunkysDL](https://rootjunkysdl.com/), after the checks
+below (2026-12-19):
+
+| Id | File | SHA-256 | How it was checked |
+|---|---|---|---|
+| `lgup` | `LGUP_Store_Frame_Ver_1_14_3.msi` (15,288,320 bytes) | `1a8f1bf03cf6c43d587d8c580ba21cdfc9cf20151cbc413383471e2b91647e45` | MD5 `fac29856b69e1c7275cb80257af319bb` matches the one [HighOnAndroid](https://download.highonandroid.com/file/Tools/LG/LGUP/1.14.3/LGUP_Store_Frame_Ver_1_14_3.msi.html) publishes for its copy. The MSI is unsigned, but `LGUP.exe` 1.14.0.3 inside it has a valid LG Electronics signature. |
+| `lg-driver` | `LGMobileDriver_WHQL_Ver_4.8.0.exe` | `2b0b3dadbd35fe4cbd15b262196b082e561c8587d40d97e0fae3789d1777afe8` | Valid, timestamped LG Electronics Inc. code signature. |
+| `uppercut` | `UPPERCUT_1.0.0.0.zip` | `6fdbda289d4d8b45ec551afa446791fa3c13047ec0c36c6c0d0f25e9cf52f219` | Unsigned, and no independent hash exists. Its version info (CODEFIRE, UPPERCUT 1.0.0.0, 2016) and readme match autoprime's release. **Its readme lists MSM8996/8994/8992/8976/8939/8916/8226, not the V521's MSM8952.** |
+| `lgup-dll-patched` | `LGUP_V20dll_Patched.zip` | `ac7d934ed3c00cbed19256f9cea28bfa969c447d3b36b773fb115a0975ce25da` | Patched copies of LG-signed `LGUP.exe` and `LGUP_common.dll`; their signatures no longer match, as expected for patched files, so what the patch changed cannot be checked. Fallback only. |
+
+Windows Defender reported no threats in any of them.
+
 ### Where the LineageOS builds come from
 
 The V521 builds survive in two places, and neither is official:
@@ -54,8 +71,6 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 |---|---|---|
 | V521 recovery image | None official; built from source by [`twrp/build-twrp.sh`](../twrp/README.md) | Untested on hardware; never committed (written to `downloads/`) |
 | recowvery binaries (32-bit) | Built from pinned source by [`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh) | Never committed; kept inside WSL because Windows Defender removes `dirtycow` ([why](install-twrp-recowvery.md#getting-the-binaries-to-the-tablet)) |
-| LGUP 1.14 and UPPERCUT 1.0.0.0 | Community mirrors only | No official download or published hash exists; scan the files and record their hashes |
-| LG USB drivers | LG's support site ("LG Mobile Driver") | Needed for LGUP and download mode |
 | `addonsu-remove-14.1-arm64-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only if LineageOS's su add-on was used |
 | NetHunter generic arm64, minimal rootfs | [kali.org](https://www.kali.org/get-kali/#kali-mobile) | Compare against kali.org's SHA-256 |
 | platform-tools | [Google](https://developer.android.com/tools/releases/platform-tools) | `scripts/get-platform-tools.ps1`; signature checked |
