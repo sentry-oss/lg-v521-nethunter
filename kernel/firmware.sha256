@@ -1,0 +1,19 @@
+# Firmware the NetHunter modules ask for (modinfo -F firmware), pinned to linux-firmware tag
+# 20261124 (https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git).
+# kernel/make-modules-zip.sh downloads each file, checks it here and puts it in
+# /system/etc/firmware/<name>. Columns: SHA-256 (or - when linux-firmware has no such file),
+# the name the driver requests, the path in linux-firmware. Checked 2026-12-20.
+e51feca60698858fdf8150135360a26fb4742323eea73a4d42f15410f00e7683  ath3k-1.fw                     ath3k-1.fw
+45cc9e5e9450f0b494bbff81c382b080885d6dd86d816b22d322c58eb1b47114  htc_7010.fw                    htc_7010.fw
+b5c123f9a8f2b0388eddd630860c100b4fe889ccdb4fcf24bc88b0fe2df3e59e  htc_9271.fw                    htc_9271.fw
+251b8918391eac6415d60dca239e415aad0177e885376f2a17782e64fcbbe317  rt2870.bin                     rt2870.bin
+2ff74315287529dec2e50eb57d6e0c97d2116f28ae166773ccdf93b6360000c4  rtlwifi/rtl8188eufw.bin        rtlwifi/rtl8188eufw.bin
+32846065b017c8b1d2d448e8c0ea2f5e741424809be49f2c6a6261339cd0b0cf  rtlwifi/rtl8192cufw_A.bin      rtlwifi/rtl8192cufw_A.bin
+479e5e6732b0e07cfcab4cc190b8c30465c0b7f8c0ed22d742bedd4412cbcf2a  rtlwifi/rtl8192cufw_B.bin      rtlwifi/rtl8192cufw_B.bin
+c083f2db36ef33d0ffffc979aba1d40f55fa9dc38dce50f26e0108a21c080286  rtlwifi/rtl8192cufw_TMSC.bin   rtlwifi/rtl8192cufw_TMSC.bin
+b15bc955fba2fc3abc093affe62c9f7284a0b84d4f13f8ce55366488dc9aad8b  rtlwifi/rtl8192eu_nic.bin      rtlwifi/rtl8192eu_nic.bin
+d63e39f41dd726b3a833e64fea44696c7b74ad595d31dcaae509b17d247f125c  rtlwifi/rtl8723aufw_A.bin      rtlwifi/rtl8723aufw_A.bin
+850374b96076ab4b854ee9dc42ef57f9bd6b24493b74ba6b609c690d17f1c552  rtlwifi/rtl8723aufw_B.bin      rtlwifi/rtl8723aufw_B.bin
+a24af5491dbfa3937633049fc66576ed478dec60e7676263f00a2ce9dd22c25b  rtlwifi/rtl8723aufw_B_NoBT.bin rtlwifi/rtl8723aufw_B_NoBT.bin
+-                                                                 rtlwifi/rtl8723bu_bt.bin       (not in linux-firmware; rtl8xxxu then uses rtl8723bu_nic.bin)
+a52b5a7be4841b4b2839eddf5122b3300a3610866abe4bb3c3c9e444c8ab7969  rtlwifi/rtl8723bu_nic.bin      rtlwifi/rtl8723bu_nic.bin

@@ -11,9 +11,10 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 > `fastboot flash`/`boot`, so TWRP went on from inside Android: downgrade to V52120f with LGUP,
 > then write it with recowvery ([guide](docs/install-twrp-recowvery.md),
 > [research](docs/recovery-install-research.md)). Phase 2: rooted with Magisk 25.2, and
-> **Kali NetHunter 2026.3** (Lite, 32-bit) runs its Kali chroot. Phase 4 started: LineageOS's
-> kernel, built from source here, boots the tablet and runs NetHunter (2026-12-20). Next: the
-> NetHunter kernel features (HID, injection, USB Wi-Fi drivers).
+> **Kali NetHunter 2026.3** (Lite, 32-bit) runs its Kali chroot. Phase 4: our own **NetHunter
+> kernel** boots the tablet (2026-12-20), with HID keyboard/mouse, mac80211 injection and USB Wi-Fi
+> drivers as modules; a Netgear A6100 does monitor mode and packet injection from the tablet's
+> full-size USB port.
 
 ## Roadmap
 
@@ -24,7 +25,7 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 | [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP and recowvery builds: yes) | **Done** ([TWRP with recowvery](docs/install-twrp-recowvery.md)) |
 | [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | **Working:** Magisk 25.2 + NetHunter 2026.3 (KeX, USB Wi-Fi still to test) |
 | [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
-| [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | **Started:** kernel built from source boots; NetHunter features next |
+| [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | **Working:** NetHunter kernel + modules boot; HID and A6100 injection tested, other adapters to try |
 | [5](docs/phase-5-package-and-test.md) | NetHunter installer for the V521, flashed and tested | Yes | Planned |
 
 ## The tablet
@@ -73,7 +74,8 @@ tools/pii_scan.py      blocks personal data from entering the repository
 .githooks/             pre-commit, commit-msg and pre-push hooks that run the scanner
 twrp/                  TWRP device tree, build scripts (TWRP, 32-bit recowvery) and flash scripts
 patches/               kernel, build and tool fixes, one .patch per change
-kernel/                kernel build (GNU ld, not gold), boot image kernel swap, guarded boot writer
+kernel/                kernel build (stock or --nethunter; GNU ld, not gold), modules zip for Magisk,
+                       boot image kernel swap, guarded boot writer
 nethunter/             on-tablet helpers for NetHunter (fix_chroot_arch.sh)
 ```
 

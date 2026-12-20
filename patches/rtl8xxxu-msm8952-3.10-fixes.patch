@@ -1,0 +1,32 @@
+diff -ruN a/drivers/net/wireless/rtl8xxxu/missing.h b/drivers/net/wireless/rtl8xxxu/missing.h
+--- a/drivers/net/wireless/rtl8xxxu/missing.h
++++ b/drivers/net/wireless/rtl8xxxu/missing.h
+@@ -7,15 +7,7 @@
+ 	memset(addr, 0xff, ETH_ALEN);
+ }
+ #endif
+-static inline void ether_addr_copy(u8 *dst, const u8 *src)
+-{
+-	u16 *a = (u16 *)dst;
+-	const u16 *b = (const u16 *)src;
+-
+-	a[0] = b[0];
+-	a[1] = b[1];
+-	a[2] = b[2];
+-}
++/* ether_addr_copy() is not defined here: the MSM 3.10 tree backports it in <linux/etherdevice.h>. */
+ #if LINUX_VERSION_CODE <= KERNEL_VERSION(3,7,10)
+ #define IEEE80211_NUM_TIDS 16
+ #endif
+diff -ruN a/drivers/net/wireless/rtl8xxxu/rtl8xxxu_core.c b/drivers/net/wireless/rtl8xxxu/rtl8xxxu_core.c
+--- a/drivers/net/wireless/rtl8xxxu/rtl8xxxu_core.c
++++ b/drivers/net/wireless/rtl8xxxu/rtl8xxxu_core.c
+@@ -5167,7 +5167,7 @@
+ 		sta = control->sta;
+ 	#endif
+ 
+-	tx_desc = skb_push(skb, tx_desc_size);
++	tx_desc = (void *)skb_push(skb, tx_desc_size);	/* 3.10 skb_push() returns unsigned char * */
+ 
+ 	memset(tx_desc, 0, tx_desc_size);
+ 	tx_desc->pkt_size = cpu_to_le16(pktlen);

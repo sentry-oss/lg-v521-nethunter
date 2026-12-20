@@ -5,8 +5,10 @@ adapters.
 **Needs:** the build distro from [Phase 0](build-host.md) with the TWRP tree synced
 ([`twrp/build-twrp.sh`](../twrp/README.md#build)), this project's TWRP on the recovery partition, and
 a copy of the current boot image off the tablet.
-**Status:** step 1 works on a real V521 (2026-12-20): LineageOS's kernel, built from source
-unchanged, boots the tablet with Wi-Fi and Magisk root. The NetHunter changes are not started yet.
+**Status:** works on a real V521 (2026-12-20). LineageOS's kernel, built from source unchanged,
+boots the tablet; so does the NetHunter build (`3.10.84-nethunter`), whose USB Wi-Fi, mac80211 and
+Bluetooth modules load at boot from a Magisk module. Tested: HID keyboard and mouse, and a Netgear
+A6100 (RTL8811AU) in monitor mode with packet injection. Other adapters: built, not yet tried.
 
 No NetHunter kernel exists for the V521, so this phase builds LineageOS's own `cm-14.1` kernel
 first, then adds the NetHunter features to it.
@@ -95,28 +97,77 @@ The tablet stays on the LG logo. To get back:
    wipe. See [the TWRP notes](../twrp/README.md#getting-into-twrp-with-the-keys).
 3. In TWRP, write the copy of the old boot image back with `flash_boot.sh`, then `adb reboot`.
 
-## Add the NetHunter features (next)
+## The NetHunter kernel
 
-Not started. The plan, using Kali's
+```bash
+bash kernel/build-kernel.sh --nethunter   # kernel + signed modules, in ~/android/kernel-v521-nethunter
+bash kernel/make-modules-zip.sh           # downloads/v521-nethunter-modules-3.10.84-nethunter.zip
+bash kernel/swap_kernel.sh boot-current.img ~/android/kernel-v521-nethunter/out/arch/arm/boot/zImage-dtb boot-nethunter.img
+```
+
+Then flash `boot-nethunter.img` as in step 4 above, install the zip with
+`adb shell su -c "magisk --install-module /data/local/tmp/<zip>"`, and reboot. Install the zip and
+the kernel from the same build: the kernel only loads modules signed by its own build key
+(`CONFIG_MODULE_SIG_FORCE`), and the zip's `service.sh` loads nothing if `uname -r` differs.
+
+What `--nethunter` adds, on top of the same commit:
+
+| Feature | How |
+|---|---|
+| **HID keyboard and mouse** | Already in LineageOS's kernel: the android gadget has a `hid` function with NetHunter's keyboard and mouse descriptors, so Kali's 3.10 HID patch is not needed |
+| **mac80211 with packet injection** | `MAC80211=m` plus Kali's `add-mac80211-packet-injection-3.10.patch` (cfg80211 was already built in for the tablet's own Wi-Fi) |
+| **Realtek RTL8812AU / 8821AU / 8811AU / 8814AU** | Kali's `rtl88xxau` 5.6.4.2 driver (`88XXau.ko`), which does monitor mode and injection without mac80211 |
+| **Realtek RTL8188EUS and other RTL8xxxU** | Kali's `rtl8xxxu` backport |
+| **Atheros AR9271 / AR7010** | In-tree `ath9k_htc`, after restoring the Atheros Kconfig menu |
+| **Ralink RT2800 family, Realtek RTL8187** | In-tree `rt2800usb`, `rtl8187` |
+| **USB Bluetooth** | In-tree `btusb` and `ath3k` (Qualcomm's `btusb` needs functions from `ath3k`) |
+
+Kali's patches come from the
 [kernel builder](https://gitlab.com/kalilinux/nethunter/build-scripts/kali-nethunter-kernel-builder)
-or the same changes made by hand:
+at a pinned commit, each checked by SHA-256. Four small fixes of ours make them build on this
+Qualcomm tree, whose build treats some warnings as errors: see [patches/](../patches/README.md).
+All drivers are modules (options in [`nethunter.config`](../kernel/nethunter.config)), so the
+kernel image is about 100 bytes larger than the unchanged build. The modules zip also carries the
+firmware they ask for, from `linux-firmware` at a pinned tag and checked against
+[`firmware.sha256`](../kernel/firmware.sha256); the firmware is downloaded at build time, never
+stored here.
 
-1. Patches: the HID keyboard and mouse patch for 3.10 (kernels older than 4.x need it) and the
-   mac80211 injection patch. Save any build fixes the old tree needs under `patches/`.
-2. Configuration, following Kali's kernel configuration pages:
-   - USB gadget: HID function, configfs
-   - Wireless: mac80211 and cfg80211, plus Realtek RTL8188EUS / RTL88XXAU, Atheros `ath9k_htc`
-     and Ralink `rt2800usb` drivers (built in or as modules)
-   - Bluetooth USB, SDR (`rtl-sdr`), CAN and NFS only if you want them
-3. Build, test and recover exactly as above. If you use Kali's builder, point it at the
-   `arm-linux-androidkernel-` prefix, not `arm-linux-androideabi-`.
+### Using a USB adapter on the tablet
+
+The V521 has a **full-size USB port** under a flap on the top edge, but it shares one USB
+controller with the micro-USB port:
+
+- With a PC cable in the micro-USB port, the controller is a USB device (adb, file transfer, HID)
+  and the top port is off.
+- With an adapter in the top port and no PC cable, the controller is a USB host and the adapter
+  works. A PC cable plugged in afterwards only charges.
+
+So while an adapter is in, use adb over Wi-Fi: `adb tcpip 5555` while the cable is still in, then
+`adb connect <tablet IP>:5555`. `setprop persist.adb.tcp.port 5555` (as root) keeps it across
+reboots; set it back to an empty value when you are done. Connections still need the PC's adb key
+to be authorized on the tablet.
+
+### Tested on a V521
+
+Netgear A6100 (RTL8811AU, USB ID `0846:9052`) in the top port, from the Kali chroot (`apt install
+iw aircrack-ng tcpdump wireless-tools`), aimed only at our own access point:
+
+- `iw dev wlan1 set type monitor`: about 950 frames received in 5 seconds on channel 11
+- `aireplay-ng -9 -e <own SSID> -a <own BSSID> wlan1`: `Injection is working!`, 30/30 (100 %)
+
+HID: with `hid` added to `/sys/class/android_usb/android0/functions`, the tablet creates
+`/dev/hidg0` and `/dev/hidg1`, and Windows lists a *HID Keyboard Device* and a *HID-compliant
+mouse* next to adb. (Nothing was sent to them in this test.)
 
 ## Checkpoint
 
 - [x] LineageOS's kernel compiles from source (2026-12-20)
 - [x] The tablet boots with it: `/proc/version` shows `3.10.84-g180bd0fe (builder@lineage-build)`,
       SELinux enforcing, `wlan0` present, all 8 CPUs online, Magisk 25.2 root works
-- [ ] NetHunter patches and configuration
-- [ ] The tablet boots with the NetHunter kernel
+- [x] NetHunter patches and configuration build (`3.10.84-nethunter`, 14 modules)
+- [x] The tablet boots with the NetHunter kernel, and all 14 modules load at boot
+- [x] HID keyboard and mouse gadget (enumerates on a Windows PC)
+- [x] USB Wi-Fi: Netgear A6100 (RTL8811AU) monitor mode and injection
+- [ ] Other adapters (AR9271, RTL8188EUS, RT2800, RTL8187) and USB Bluetooth: built, not yet tried
 
 Next: [Phase 5: package, flash and test](phase-5-package-and-test.md).

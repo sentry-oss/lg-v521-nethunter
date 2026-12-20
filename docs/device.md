@@ -43,6 +43,19 @@ Seen on a V521 (2026-12-19). Useful for usbipd and for telling the modes apart i
 | Download mode, and LG kernels early in boot | `1004:633a` | LGE AndroidNet USB Modem + Serial Port (COMx) |
 | LineageOS kernel with no user-space running | `1004:6340` | LGE AndroidNet USB Serial Port |
 | TWRP | `18d1:4ee2` | Android Composite ADB Interface + MTP "LG-V521" |
+| Fastboot | `18d1:d00d` | Android device without a driver (see below) |
+| LineageOS with `hid` added to the USB functions (Phase 4) | `1004:633a` | adds *HID Keyboard Device* and *HID-compliant mouse* |
+
+### The two USB ports
+
+Besides micro-USB, the V521 has a **full-size USB-A host port** under a flap on the top edge (for
+flash drives, keyboards, Wi-Fi adapters). Both ports share one USB controller (`msm_otg`), so
+only one works at a time (seen on a V521, 2026-12-20):
+
+- PC cable in micro-USB at boot or with nothing in the top port: USB device mode (adb, MTP, HID);
+  the top port is off.
+- Something in the top port and no PC cable: USB host mode (USB 2.0 high speed, 500 mA). Plugging
+  a PC cable in afterwards only charges; adb then has to run over Wi-Fi.
 
 ## Build facts (device tree `cm-14.1`)
 

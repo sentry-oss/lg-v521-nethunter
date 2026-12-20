@@ -1,0 +1,11 @@
+--- a/drivers/bluetooth/btusb.c
++++ b/drivers/bluetooth/btusb.c
+@@ -39,7 +39,7 @@
+ static bool force_scofix;
+ 
+ static int sco_conn;
+-static int reset = 1;
++static bool reset = 1;	/* module_param(reset, bool, ...) below; int fails the MSM forbidden-warning check */
+ 
+ static struct usb_driver btusb_driver;
+ 
