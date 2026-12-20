@@ -1,5 +1,8 @@
 # Installing TWRP with recowvery
 
+> **recowvery** is not a typo for "recovery": it is the name of jcadduono's tool, a play on
+> *recovery* and Dirty **COW**, the kernel bug it uses.
+
 **Status: worked on a V521** (2026-12-19): downgrade to V52120f, TWRP written with recowvery,
 then LineageOS 14.1 installed and booted. The steps below are what was run, with the problems hit
 on the way and their fixes. They build on the 2017 V521 guides and the

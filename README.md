@@ -11,7 +11,8 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 > HID keyboard/mouse, mac80211 injection, and USB Wi-Fi and Bluetooth drivers. A Netgear A6100 in
 > the tablet's full-size USB port does monitor mode and packet injection. The bootloader refuses
 > `fastboot flash`/`boot`, so TWRP goes on from inside Android: downgrade to V52120f with LGUP,
-> then write it with recowvery ([guide](docs/install-twrp-recowvery.md),
+> then write it with recowvery, a tool named after the Dirty COW bug it uses
+> ([guide](docs/install-twrp-recowvery.md),
 > [research](docs/recovery-install-research.md)).
 
 ## Two ways to follow this
