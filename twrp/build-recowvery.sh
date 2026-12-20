@@ -48,8 +48,8 @@ echo "== sources"
 fetch "$tree/external/dirtycow" "$dirtycow_url" "" "$dirtycow_rev"
 fetch "$tree/external/libbootimg" "$libbootimg_url" "$libbootimg_branch" "$libbootimg_rev"
 
-# The tree's primary arch is arm64 (it matches LineageOS 14.1), but recowvery runs on stock
-# firmware, which is 32-bit. Build every module for the 32-bit (TARGET_2ND_ARCH) side.
+# recowvery runs on stock V52120f, which is 32-bit. Pin every module to 32-bit ARM, which also
+# keeps this right on a tree whose primary arch is arm64 (as this one was at first).
 sed -i '/include \$(CLEAR_VARS)/a LOCAL_MULTILIB := 32' "$tree/external/dirtycow/Android.mk"
 
 echo "== build"

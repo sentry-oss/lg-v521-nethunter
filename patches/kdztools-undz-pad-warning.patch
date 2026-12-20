@@ -1,0 +1,24 @@
+kdztools (ehem/kdztools, commit 4eaa7f711512ec2887a81e220155c0915205d980): let undz.py read the
+V52120f KDZ. Its DZ file header has 2 non-zero bytes in the reserved "pad" field, which undz
+treats as fatal. This turns that check into a one-time warning; every chunk is still verified
+by its MD5 and CRC32, and all chunk headers by the MD5 in the file header. Used by
+twrp/build-twrp.sh to take LG's 20f kernel from the stock recovery image.
+
+diff --git a/undz.py b/undz.py
+index 8cfa649..20775dd 100755
+--- a/undz.py
++++ b/undz.py
+@@ -84,9 +84,10 @@ class UNDZUtils(object):
+ 				sys.exit(-1)
+ 
+ 		# To my knowledge this is supposed to be blank (for now...)
+-		if len(dz_item['pad']) != 0:
+-			print("[!] Error: pad is not empty", file=sys.stderr)
+-			sys.exit(1)
++		if len(dz_item['pad']) != 0 and not getattr(UNDZUtils, '_pad_warned', False):
++			print("[!] Warning: {:s} header pad is not empty ({:d} bytes); continuing, "
++			      "chunk MD5/CRC32 are still checked".format(self._dz_area, len(dz_item['pad'])), file=sys.stderr)
++			UNDZUtils._pad_warned = True
+ 
+ 
+ 		return dz_item
