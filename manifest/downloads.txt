@@ -27,11 +27,11 @@ magisk            Magisk-v31.1.apk                                       89cefac
 # kernel/build-kernel.sh --nethunter, kernel/make-*.sh); the TWRP image, recowvery and the kernel
 # installer were run on a V521 on 2026-12-20. The kernel source tarball is the GPL source of the
 # kernel and modules in the two kernel zips.
-twrp-v521         twrp-3.7.0_9-v521-20261220.img                         4846defa232b1ea82137dd2c5cb77d5df9c4184698613d10dc20c0f2e6f76531  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/twrp-3.7.0_9-v521-20261220.img
-recowvery-v521    recowvery-v521-armv7.zip                               dec51604e1ff22f9d1cd8354f46860a39591d946d32bd554c690ba689b4c5409  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/recowvery-v521-armv7.zip
-nethunter-kernel  v521-nethunter-installer-3.10.84-nethunter.zip         489ff2e4d6b820e07d49f8459973617176bb0cce9f1817fa640edf948dd46d42  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/v521-nethunter-installer-3.10.84-nethunter.zip
-nethunter-modules v521-nethunter-modules-3.10.84-nethunter.zip           bbf0d78b9050db230dd5a3d844c17d32985745a3cb3831b8720328a7df038933  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/v521-nethunter-modules-3.10.84-nethunter.zip
-kernel-source     linux-3.10.84-nethunter-source.tar.xz                  d504db69c7ce923d965274845da26e002d6ad46c198f86e97a7387263964677b  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/linux-3.10.84-nethunter-source.tar.xz
+twrp-v521         twrp-3.7.0_9-v521-20261220.img                         4846defa232b1ea82137dd2c5cb77d5df9c4184698613d10dc20c0f2e6f76531  https://github.com/sentry-oss/lg-v521-nethunter/releases/download/v521-2026.12.20/twrp-3.7.0_9-v521-20261220.img
+recowvery-v521    recowvery-v521-armv7.zip                               dec51604e1ff22f9d1cd8354f46860a39591d946d32bd554c690ba689b4c5409  https://github.com/sentry-oss/lg-v521-nethunter/releases/download/v521-2026.12.20/recowvery-v521-armv7.zip
+nethunter-kernel  v521-nethunter-installer-3.10.84-nethunter.zip         489ff2e4d6b820e07d49f8459973617176bb0cce9f1817fa640edf948dd46d42  https://github.com/sentry-oss/lg-v521-nethunter/releases/download/v521-2026.12.20/v521-nethunter-installer-3.10.84-nethunter.zip
+nethunter-modules v521-nethunter-modules-3.10.84-nethunter.zip           bbf0d78b9050db230dd5a3d844c17d32985745a3cb3831b8720328a7df038933  https://github.com/sentry-oss/lg-v521-nethunter/releases/download/v521-2026.12.20/v521-nethunter-modules-3.10.84-nethunter.zip
+kernel-source     linux-3.10.84-nethunter-source.tar.xz                  d504db69c7ce923d965274845da26e002d6ad46c198f86e97a7387263964677b  https://github.com/sentry-oss/lg-v521-nethunter/releases/download/v521-2026.12.20/linux-3.10.84-nethunter-source.tar.xz
 
 # Stock LG firmware: the V52120f downgrade for the TWRP install, and the unbrick safety net (flash with
 # LGUP Upgrade from download mode; LGUP refuses Refurbish for this KDZ).

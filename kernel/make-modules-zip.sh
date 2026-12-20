@@ -126,7 +126,7 @@ GPL-2.0. Built from LineageOS's android_kernel_lge_msm8952 (branch cm-14.1, comm
 e49544f3dea44724f354aa6fce76a59e781b18e7) and this project's patches, release $release.
 The complete source of this build is published next to this zip as
 linux-$release-source.tar.xz, and kernel/build-kernel.sh --nethunter in
-https://github.com/sentry-oss/LG-X-Pad rebuilds it.
+https://github.com/sentry-oss/lg-v521-nethunter rebuilds it.
 
 Firmware (system/etc/firmware): from linux-firmware, tag $fw_tag
 (https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git), redistributable
@@ -140,7 +140,7 @@ id=v521-nethunter-modules
 name=V521 NetHunter kernel modules
 version=$release
 versionCode=$(date -u +%Y%m%d)
-author=LG-X-Pad project
+author=lg-v521-nethunter project
 description=USB Wi-Fi (rtl88xxau, rtl8xxxu, ath9k_htc, rt2800usb, rtl8187) with monitor mode and injection, mac80211, USB Bluetooth, and the NetHunter Store privileged extension. Modules load only on kernel $release.
 EOF
 

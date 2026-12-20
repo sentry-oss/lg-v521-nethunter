@@ -26,7 +26,7 @@ cat > "$stage/$name/BUILD-INFO.txt" <<EOF
 Linux $release for the LG G Pad X 8.0 (T-Mobile V521).
 Base: https://github.com/LineageOS/android_kernel_lge_msm8952 cm-14.1 @ $(git -C "$build_dir" rev-parse HEAD)
 Patches: Kali NetHunter kernel builder 3.10 patches and the patches/ of
-https://github.com/sentry-oss/LG-X-Pad, already applied here; .config is the exact configuration.
+https://github.com/sentry-oss/lg-v521-nethunter, already applied here; .config is the exact configuration.
 Build: ARCH=arm, CROSS_COMPILE=arm-linux-androidkernel- (GCC 4.9 from AOSP, linked with GNU ld),
 make zImage-dtb modules, as in kernel/build-kernel.sh.
 EOF

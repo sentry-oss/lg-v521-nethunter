@@ -79,7 +79,7 @@ appendWindowsPath=false
 EOF
 
 cat > /etc/profile.d/lg-x-pad-build.sh <<EOF
-# LG-X-Pad build environment (written by build-distro-setup.sh)
+# lg-v521-nethunter build environment (written by build-distro-setup.sh)
 export USE_CCACHE=1
 export CCACHE_EXEC=/usr/bin/ccache
 export ANDROID_JACK_VM_ARGS="-Dfile.encoding=UTF-8 -XX:+TieredCompilation -Xmx4G"
