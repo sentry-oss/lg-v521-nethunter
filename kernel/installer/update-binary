@@ -1,0 +1,164 @@
+#!/sbin/sh
+# NetHunter kernel installer for the LG G Pad X 8.0 (T-Mobile V521), flashed from TWRP.
+#
+# 1. Checks the device and the boot image on the boot partition.
+# 2. Saves that boot image to /sdcard/V521-NetHunter/ (flash it back in TWRP to undo).
+# 3. Builds a new boot image: the current header and ramdisk kept byte for byte (so Magisk, or
+#    whatever is in the ramdisk, stays as it is), only the kernel replaced by this zip's
+#    zImage-dtb. No magiskboot: with this tablet's zImage kernels, magiskboot re-gzips a
+#    replacement zImage inside the old one, which does not boot (tested 2026-12-20).
+# 4. Writes it to boot and reads it back; on a mismatch it writes the saved image back.
+# 5. Installs the Magisk module with the matching kernel modules, firmware and the NetHunter Store
+#    privileged extension (if Magisk is installed).
+#
+# Uses only tools in this project's TWRP (toybox): unzip, dd, od, head, sha1sum, md5sum, stat.
+
+OUTFD=$2
+ZIPFILE=$3
+W=${INSTALLER_TMP:-/tmp/v521-nethunter}   # TWRP has /tmp; for a dry run in Android, set INSTALLER_TMP
+BLK=/dev/block/bootdevice/by-name/boot
+MID=v521-nethunter-modules
+written=0
+
+ui_print() {
+  echo "ui_print $1" > /proc/self/fd/$OUTFD
+  echo "ui_print" > /proc/self/fd/$OUTFD
+}
+abort() {
+  ui_print "! $1"
+  [ "$written" = 0 ] && ui_print "! Nothing was written to the boot partition."
+  rm -rf "$W"
+  exit 1
+}
+u32() { od -A n -t u4 -j "$2" -N 4 "$1" | tr -d ' \n'; }
+pages() { echo $(( ($1 + PAGE - 1) / PAGE )); }
+# Three octal digits of a byte, by arithmetic: TWRP's toybox printf gets %o wrong.
+oct3() { echo "$(( ($1 >> 6) & 7 ))$(( ($1 >> 3) & 7 ))$(( $1 & 7 ))"; }
+# Write a 32-bit little-endian number as 4 raw bytes.
+le32() {
+  printf "\\$(oct3 $(( $1 & 255 )))\\$(oct3 $(( ($1 >> 8) & 255 )))\\$(oct3 $(( ($1 >> 16) & 255 )))\\$(oct3 $(( ($1 >> 24) & 255 )))"
+}
+# Write hex digits as raw bytes.
+hex2bin() {
+  h=$1
+  while [ -n "$h" ]; do
+    printf "\\$(oct3 $((0x$(echo "$h" | cut -c1-2))))"
+    h=$(echo "$h" | cut -c3-)
+  done
+}
+# Pad file $1 with zeros to a multiple of PAGE. (Android 7's toybox head has no -c.)
+pad_to_page() {
+  truncate -s $(( $(pages "$(stat -c %s "$1")") * PAGE )) "$1"
+}
+
+rm -rf "$W"; mkdir -p "$W"; cd "$W" || abort "cannot use $W"
+unzip -o "$ZIPFILE" release zImage-dtb 'module/*' >/dev/null 2>&1 || abort "cannot unpack the zip"
+REL=$(cat release)
+ui_print " "
+ui_print "NetHunter kernel $REL"
+ui_print "for the LG G Pad X 8.0 (T-Mobile V521)"
+ui_print " "
+
+dev=$(getprop ro.product.device)
+case "$dev" in
+  v521|b3) ;;
+  *) abort "This zip is only for the V521 (this device: '${dev:-unknown}')." ;;
+esac
+
+# The new kernel must be a 32-bit ARM zImage.
+[ "$(od -A n -t x4 -j 36 -N 4 zImage-dtb | tr -d ' \n')" = "016f2818" ] || abort "zImage-dtb in the zip is not an ARM zImage"
+
+[ -b "$BLK" ] || abort "No boot partition at $BLK"
+part=$(basename "$(readlink -f "$BLK")")
+PSZ=$(( $(cat /sys/class/block/$part/size) * 512 ))
+ui_print "- Reading boot ($part, $PSZ bytes)"
+dd if="$BLK" of=boot-current.img bs=4096 2>/dev/null || abort "cannot read the boot partition"
+
+[ "$(dd if=boot-current.img bs=8 count=1 2>/dev/null)" = "ANDROID!" ] || abort "The boot partition does not hold an Android boot image."
+KSZ=$(u32 boot-current.img 8)
+RSZ=$(u32 boot-current.img 16)
+SSZ=$(u32 boot-current.img 24)
+PAGE=$(u32 boot-current.img 36)
+HV=$(u32 boot-current.img 40)
+[ "$PAGE" = 2048 ] || abort "Unexpected page size $PAGE."
+[ "$SSZ" = 0 ] && [ "$HV" = 0 ] || abort "Unexpected boot image layout (second stage or header version)."
+[ "$RSZ" -gt 0 ] || abort "The current boot image has no ramdisk."
+ui_print "- Current boot: kernel $KSZ bytes, ramdisk $RSZ bytes"
+
+mkdir -p /sdcard/V521-NetHunter || abort "cannot write to /sdcard"
+BACKUP=/sdcard/V521-NetHunter/boot-before-$REL-$(date -u +%Y%m%d-%H%M%S).img
+cp boot-current.img "$BACKUP" || abort "cannot save the current boot image"
+[ "$(md5sum < "$BACKUP" | cut -d' ' -f1)" = "$(md5sum < boot-current.img | cut -d' ' -f1)" ] || abort "the saved boot image does not match"
+ui_print "- Saved current boot to $BACKUP"
+
+# Ramdisk bytes, exactly as they are now.
+dd if=boot-current.img of=ramdisk.bin bs=$PAGE skip=$(( 1 + $(pages "$KSZ") )) count=$(pages "$RSZ") 2>/dev/null
+truncate -s "$RSZ" ramdisk.bin
+[ "$(stat -c %s ramdisk.bin)" = "$RSZ" ] || abort "cannot extract the ramdisk"
+
+NKSZ=$(stat -c %s zImage-dtb)
+# Image ID as AOSP mkbootimg computes it for header v0: SHA-1 over kernel, kernel size,
+# ramdisk, ramdisk size, (empty) second stage, second size.
+ID=$( { cat zImage-dtb; le32 "$NKSZ"; cat ramdisk.bin; le32 "$RSZ"; le32 0; } | sha1sum | cut -d' ' -f1)
+
+# The header is the current one with two fields replaced: kernel size (offset 8) and ID (576).
+# Built by concatenation: Android 7's toybox dd has no conv=notrunc.
+{
+  dd if=boot-current.img bs=1 count=8 2>/dev/null
+  le32 "$NKSZ"
+  dd if=boot-current.img bs=1 skip=12 count=564 2>/dev/null
+  hex2bin "$ID"
+  dd if=/dev/zero bs=12 count=1 2>/dev/null
+  dd if=boot-current.img bs=1 skip=608 count=$(( PAGE - 608 )) 2>/dev/null
+} > new.img
+[ "$(stat -c %s new.img)" = "$PAGE" ] || abort "the new boot image header has the wrong size"
+cat zImage-dtb >> new.img; pad_to_page new.img
+cat ramdisk.bin >> new.img; pad_to_page new.img
+NSZ=$(stat -c %s new.img)
+[ "$NSZ" -le "$PSZ" ] || abort "The new boot image ($NSZ bytes) does not fit the partition."
+[ "$(u32 new.img 8)" = "$NKSZ" ] && [ "$(u32 new.img 16)" = "$RSZ" ] || abort "the new boot image header is wrong"
+NMD5=$(md5sum < new.img | cut -d' ' -f1)
+ui_print "- New boot image: $NSZ bytes, md5 $NMD5"
+
+if [ "$DRYRUN" = 1 ]; then
+  cp new.img /sdcard/V521-NetHunter/dryrun-new-boot.img
+  ui_print "- Dry run: new image saved to /sdcard/V521-NetHunter/dryrun-new-boot.img, boot not written"
+  rm -rf "$W"
+  exit 0
+fi
+
+ui_print "- Writing boot"
+written=1
+dd if=new.img of="$BLK" bs=4096 2>/dev/null
+sync
+GOT=$(dd if="$BLK" bs=$PAGE count=$(( NSZ / PAGE )) 2>/dev/null | md5sum | cut -d' ' -f1)
+if [ "$GOT" != "$NMD5" ]; then
+  ui_print "! Read-back mismatch: writing the saved boot image back"
+  dd if="$BACKUP" of="$BLK" bs=4096 2>/dev/null; sync
+  abort "Boot was restored from $BACKUP."
+fi
+ui_print "- Boot written and verified"
+
+# The Magisk module: kernel modules, firmware, Store privileged extension.
+mount /data 2>/dev/null
+if [ -f /data/adb/magisk/util_functions.sh ] || [ -d /data/adb/modules ]; then
+  rm -rf "/data/adb/modules_update/$MID"
+  mkdir -p /data/adb/modules_update "/data/adb/modules/$MID"
+  cp -r module "/data/adb/modules_update/$MID"
+  cp module/module.prop "/data/adb/modules/$MID/module.prop"
+  touch "/data/adb/modules/$MID/update"
+  chown -R 0:0 "/data/adb/modules_update/$MID"
+  find "/data/adb/modules_update/$MID" -type d -exec chmod 755 {} \;
+  find "/data/adb/modules_update/$MID" -type f -exec chmod 644 {} \;
+  chmod 755 "/data/adb/modules_update/$MID/service.sh"
+  chcon -R u:object_r:system_file:s0 "/data/adb/modules_update/$MID" 2>/dev/null
+  ui_print "- Magisk module $MID installed (active after reboot)"
+else
+  ui_print "! Magisk not found: the kernel is installed, but the USB Wi-Fi and Bluetooth"
+  ui_print "! modules need Magisk. Install Magisk, then this zip again."
+fi
+
+rm -rf "$W"
+ui_print " "
+ui_print "Done. To undo, flash $BACKUP to Boot (Install > Install Image)."
+exit 0

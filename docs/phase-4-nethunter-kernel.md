@@ -105,7 +105,9 @@ bash kernel/make-modules-zip.sh           # downloads/v521-nethunter-modules-3.1
 bash kernel/swap_kernel.sh boot-current.img ~/android/kernel-v521-nethunter/out/arch/arm/boot/zImage-dtb boot-nethunter.img
 ```
 
-Then flash `boot-nethunter.img` as in step 4 above, install the zip with
+The simplest way to install both is the TWRP installer from
+[Phase 5](phase-5-package-and-test.md) (`make-installer-zip.sh`). By hand: flash
+`boot-nethunter.img` as in step 4 above, install the zip with
 `adb shell su -c "magisk --install-module /data/local/tmp/<zip>"`, and reboot. Install the zip and
 the kernel from the same build: the kernel only loads modules signed by its own build key
 (`CONFIG_MODULE_SIG_FORCE`), and the zip's `service.sh` loads nothing if `uname -r` differs.
@@ -125,7 +127,9 @@ What `--nethunter` adds, on top of the same commit:
 Kali's patches come from the
 [kernel builder](https://gitlab.com/kalilinux/nethunter/build-scripts/kali-nethunter-kernel-builder)
 at a pinned commit, each checked by SHA-256. Four small fixes of ours make them build on this
-Qualcomm tree, whose build treats some warnings as errors: see [patches/](../patches/README.md).
+Qualcomm tree, whose build treats some warnings as errors, and a fifth stops Qualcomm's own Wi-Fi
+driver (prima) from crashing the kernel when a USB adapter is removed: see
+[patches/](../patches/README.md).
 All drivers are modules (options in [`nethunter.config`](../kernel/nethunter.config)), so the
 kernel image is about 100 bytes larger than the unchanged build. The modules zip also carries the
 firmware they ask for, from `linux-firmware` at a pinned tag and checked against

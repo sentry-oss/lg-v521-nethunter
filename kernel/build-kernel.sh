@@ -47,6 +47,7 @@ nh_patches=(
   "kali:add-mac80211-packet-injection-3.10.patch dbfd976917df8236c1fda6188d3e9eb61d03585b0de31932053c60db54872fce"
   "repo:msm8952-wireless-kconfig-source-ath.patch -"
   "repo:btusb-reset-param-bool.patch -"
+  "repo:prima-netdev-notifier-own-wiphy-only.patch -"
 )
 
 if [[ ! -d "$src/.git" ]]; then

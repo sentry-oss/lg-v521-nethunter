@@ -83,6 +83,26 @@ for name in "${fw_names[@]}"; do
   echo "   $name <- linux-firmware $fw_tag:$src"
 done
 
+# The NetHunter Store's privileged extension, as a privileged system app. Kali's NetHunter module
+# installs it with the package manager, as a normal app, so Android never grants it
+# INSTALL_PACKAGES and the Store cannot install anything ("privileged permission not granted").
+# Android 7.1 grants priv-app permissions without a whitelist. Taken from the pinned NetHunter zip.
+read -r _ nh_name nh_sum _ < <(grep -E '^nethunter-armhf[[:space:]]' "$repo_dir/manifest/downloads.txt")
+nh_zip=""
+for c in "$repo_dir/downloads/nethunter/$nh_name" "$repo_dir/downloads/$nh_name"; do
+  [[ -f "$c" ]] && { nh_zip=$c; break; }
+done
+[[ -n "$nh_zip" ]] || { echo "Missing $nh_name: run scripts/fetch.sh nethunter-armhf" >&2; exit 1; }
+echo "$nh_sum  $nh_zip" | sha256sum -c --quiet - || { echo "SHA-256 mismatch: $nh_zip" >&2; exit 1; }
+priv="$mod/system/priv-app/NetHunterStorePrivilegedExtension"
+mkdir -p "$priv"
+python3 -I - "$nh_zip" "$priv/NetHunterStorePrivilegedExtension.apk" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z, open(sys.argv[2], "wb") as out:
+    out.write(z.read("data/app/NetHunterStorePrivilegedExtension.apk"))
+PY
+echo "== priv-app: NetHunterStorePrivilegedExtension.apk <- $nh_name"
+
 echo "$release" > "$mod/kernel.release"
 cat > "$mod/module.prop" <<EOF
 id=v521-nethunter-modules
@@ -90,7 +110,7 @@ name=V521 NetHunter kernel modules
 version=$release
 versionCode=$(date -u +%Y%m%d)
 author=LG-X-Pad project
-description=USB Wi-Fi (rtl88xxau, rtl8xxxu, ath9k_htc, rt2800usb, rtl8187) with monitor mode and injection, mac80211, USB Bluetooth. Only for kernel $release.
+description=USB Wi-Fi (rtl88xxau, rtl8xxxu, ath9k_htc, rt2800usb, rtl8187) with monitor mode and injection, mac80211, USB Bluetooth, and the NetHunter Store privileged extension. Modules load only on kernel $release.
 EOF
 
 cat > "$mod/service.sh" <<'EOF'
@@ -118,6 +138,7 @@ ui_print "- Modules for kernel $want"
 [ "$(uname -r)" = "$want" ] || ui_print "! Running kernel is $(uname -r): the modules load only after you flash kernel $want"
 set_perm_recursive "$MODPATH/system/lib/modules" 0 0 0755 0644
 set_perm_recursive "$MODPATH/system/etc/firmware" 0 0 0755 0644
+set_perm_recursive "$MODPATH/system/priv-app" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
 EOF
 

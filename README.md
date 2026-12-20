@@ -26,7 +26,7 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 | [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | **Working:** Magisk 25.2 + NetHunter 2026.3 (KeX, USB Wi-Fi still to test) |
 | [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
 | [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | **Working:** NetHunter kernel + modules boot; HID and A6100 injection tested, other adapters to try |
-| [5](docs/phase-5-package-and-test.md) | NetHunter installer for the V521, flashed and tested | Yes | Planned |
+| [5](docs/phase-5-package-and-test.md) | NetHunter installer for the V521, flashed and tested | Yes | **Working:** TWRP zip installs kernel + modules + Store fix; KeX and other adapters to test |
 
 ## The tablet
 
@@ -75,7 +75,8 @@ tools/pii_scan.py      blocks personal data from entering the repository
 twrp/                  TWRP device tree, build scripts (TWRP, 32-bit recowvery) and flash scripts
 patches/               kernel, build and tool fixes, one .patch per change
 kernel/                kernel build (stock or --nethunter; GNU ld, not gold), modules zip for Magisk,
-                       boot image kernel swap, guarded boot writer
+                       TWRP installer zip (installer/update-binary), boot image kernel swap,
+                       guarded boot writer
 nethunter/             on-tablet helpers for NetHunter (fix_chroot_arch.sh)
 ```
 

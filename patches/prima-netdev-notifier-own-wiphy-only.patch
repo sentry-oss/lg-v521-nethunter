@@ -1,0 +1,23 @@
+--- a/drivers/staging/prima/CORE/HDD/src/wlan_hdd_main.c
++++ b/drivers/staging/prima/CORE/HDD/src/wlan_hdd_main.c
+@@ -321,6 +321,20 @@
+    if (!dev->ieee80211_ptr)
+       return NOTIFY_DONE;
+ 
++   /* The name test above also matches other cfg80211 drivers, such as USB Wi-Fi adapters
++    * that show up as wlan1: their netdev_priv() is not an hdd_adapter_t, and treating it as
++    * one (scan abort on NETDEV_GOING_DOWN) oopses when such an adapter is removed. Only
++    * handle interfaces on the wiphy of this driver. */
++   {
++      v_CONTEXT_t pVosCtx = vos_get_global_context(VOS_MODULE_ID_SYS, NULL);
++      hdd_context_t *pOwnCtx = pVosCtx ?
++         (hdd_context_t *)vos_get_context(VOS_MODULE_ID_HDD, pVosCtx) : NULL;
++
++      if (NULL == pOwnCtx || NULL == pOwnCtx->wiphy ||
++          dev->ieee80211_ptr->wiphy != pOwnCtx->wiphy)
++         return NOTIFY_DONE;
++   }
++
+    if (NULL == pAdapter)
+    {
+       hddLog(VOS_TRACE_LEVEL_FATAL,"%s: HDD Adapter Null Pointer", __func__);
