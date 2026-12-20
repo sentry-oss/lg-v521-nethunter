@@ -9,8 +9,12 @@ lineage           lineage-14.1-20181124-nightly-v521-signed.zip          2cab088
 lineage-fallback  lineage-14.1-20180224-nightly-v521-signed.zip          d4c231cd62b31ed098181c2b5188151eed7525f54b1a8ee942a48c3957ef4596  https://b4.timschumi.net/lineage-archive/lineage-14.1-20180224-nightly-v521-signed.zip
 ubuntu-18.04-wsl  ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz  b04539d2412a711dd69738a736aa17626869b3cb23e21538961a96667c0b31a6  https://cloud-images.ubuntu.com/releases/bionic/release/ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz
 
-# Magisk, for root on LineageOS 14.1 (Phase 2). The SHA-256 matches the digest GitHub publishes
-# for this release asset (checked 2026-12-19). minSdk 24 (Android 7.0), so it runs on 7.1.
+# Magisk, for root on LineageOS 14.1 (Phase 2). Use magisk-v25.2: v31.1's magiskboot cannot unpack
+# the V521 LineageOS boot image ("invalid gzip header" on its 32-bit zImage) and aborts before writing;
+# v25.2's can, and rooted a V521 on 2026-12-19. GitHub publishes no digest for this 2022 asset; it is
+# signed with the same certificate as the digest-checked v31.1 (CN=John Wu, SHA-256 B4:CB:83:B4:...:3E:E6).
+magisk-v25.2      Magisk-v25.2.apk                                       0bdc32918b6ea502dca769b1c7089200da51ea1def170824c2812925b426d509  https://github.com/topjohnwu/Magisk/releases/download/v25.2/Magisk-v25.2.apk
+# v31.1: SHA-256 matches GitHub's digest, but it does not root the V521 (see above).
 magisk            Magisk-v31.1.apk                                       89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7  https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk
 
 # Stock LG firmware, kept only as an unbrick safety net (flash with LGUP Refurbish from download mode).

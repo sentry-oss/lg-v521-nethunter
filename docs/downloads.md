@@ -21,6 +21,7 @@ scripts/fetch.sh
 | `lineage` | `lineage-14.1-20181124-nightly-v521-signed.zip` (343,259,816 bytes) | `2cab08863f695aaedb221524ab7bd6763c08d495cd81f4c7893bb369b47e422f` |
 | `lineage-fallback` | `lineage-14.1-20180224-nightly-v521-signed.zip` | `d4c231cd62b31ed098181c2b5188151eed7525f54b1a8ee942a48c3957ef4596` |
 | `ubuntu-18.04-wsl` | `ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz` | `b04539d2412a711dd69738a736aa17626869b3cb23e21538961a96667c0b31a6` |
+| `magisk-v25.2` | `Magisk-v25.2.apk` (11,278,270 bytes) | `0bdc32918b6ea502dca769b1c7089200da51ea1def170824c2812925b426d509` |
 | `magisk` | `Magisk-v31.1.apk` (10,679,283 bytes) | `89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7` |
 
 The LineageOS hashes match the archive's
@@ -28,7 +29,11 @@ The LineageOS hashes match the archive's
 [Ubuntu's SHA256SUMS](https://cloud-images.ubuntu.com/releases/bionic/release/SHA256SUMS), and
 the Magisk hash matches the digest GitHub publishes for the
 [v31.1 release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) (all checked
-2026-12-19). Magisk v31.1 needs Android 7.0 or later (minSdk 24), so it runs on LineageOS 14.1.
+2026-12-19). **Use Magisk v25.2 on the V521:** v31.1's `magiskboot` cannot unpack the LineageOS
+boot image (`invalid gzip header` on its 32-bit zImage) and stops before writing anything, while
+v25.2's unpacks it cleanly and rooted a V521. GitHub publishes no digest for the 2022 v25.2 file,
+so it is pinned after checking that it is signed with the same certificate as v31.1 (`CN=John Wu`,
+SHA-256 `B4:CB:83:B4:…:3E:E6`).
 
 ### LG flashing tools
 

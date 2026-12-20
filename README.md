@@ -10,7 +10,8 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 > **TWRP 3.7.0** (the first for this tablet) on 2026-12-19. The bootloader refuses
 > `fastboot flash`/`boot`, so TWRP went on from inside Android: downgrade to V52120f with LGUP,
 > then write it with recowvery ([guide](docs/install-twrp-recowvery.md),
-> [research](docs/recovery-install-research.md)). Next: root and NetHunter (Phase 2).
+> [research](docs/recovery-install-research.md)). Phase 2 is under way: rooted with Magisk 25.2;
+> NetHunter next.
 
 ## Roadmap
 
@@ -19,7 +20,7 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 | [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | Done |
 | Stopgap | [NetHunter Rootless](docs/nethunter-rootless.md) on stock (Kali CLI + KeX, no root/HID/injection) | No | Worked; superseded by Phase 1 |
 | [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP and recowvery builds: yes) | **Done** ([TWRP with recowvery](docs/install-twrp-recowvery.md)) |
-| [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | Next |
+| [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | **In progress:** root done (Magisk 25.2); NetHunter next |
 | [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
 | [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | Planned |
 | [5](docs/phase-5-package-and-test.md) | NetHunter installer for the V521, flashed and tested | Yes | Planned |
