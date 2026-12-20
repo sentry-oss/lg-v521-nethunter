@@ -1,20 +1,29 @@
-# LG G Pad X 8.0 (V521) revival
+# LG G Pad X 8.0 (T-Mobile V521): LineageOS 14.1, TWRP and a Kali NetHunter kernel
 
-Bring a 2016 T-Mobile LG G Pad X 8.0 back into service: LineageOS 14.1 first, then root and
-Kali NetHunter, and finally a custom NetHunter kernel built for this tablet.
+Bring a 2016 T-Mobile LG G Pad X 8.0 back into service as a Kali NetHunter tablet: LineageOS 14.1,
+the first TWRP for this tablet, root, Kali NetHunter, and a NetHunter kernel built for it.
 
 Every phase leaves a working tablet, so the project can stop at any point and still be useful.
 
 > [!NOTE]
-> **Status:** Phase 1 done. A V521 runs **LineageOS 14.1**, installed with this repository's own
-> **TWRP 3.7.0** (the first for this tablet) on 2026-12-19. The bootloader refuses
-> `fastboot flash`/`boot`, so TWRP went on from inside Android: downgrade to V52120f with LGUP,
+> **Status (2026-12-20):** a V521 runs **LineageOS 14.1** with this repository's **TWRP 3.7.0**,
+> **Magisk 25.2**, **Kali NetHunter 2026.3** and our **NetHunter kernel** (`3.10.84-nethunter`):
+> HID keyboard/mouse, mac80211 injection, and USB Wi-Fi and Bluetooth drivers. A Netgear A6100 in
+> the tablet's full-size USB port does monitor mode and packet injection. The bootloader refuses
+> `fastboot flash`/`boot`, so TWRP goes on from inside Android: downgrade to V52120f with LGUP,
 > then write it with recowvery ([guide](docs/install-twrp-recowvery.md),
-> [research](docs/recovery-install-research.md)). Phase 2: rooted with Magisk 25.2, and
-> **Kali NetHunter 2026.3** (Lite, 32-bit) runs its Kali chroot. Phase 4: our own **NetHunter
-> kernel** boots the tablet (2026-12-20), with HID keyboard/mouse, mac80211 injection and USB Wi-Fi
-> drivers as modules; a Netgear A6100 does monitor mode and packet injection from the tablet's
-> full-size USB port.
+> [research](docs/recovery-install-research.md)).
+
+## Two ways to follow this
+
+- **Quick path, no build host:** [docs/quick-path.md](docs/quick-path.md). Uses the TWRP image,
+  recowvery binaries and NetHunter kernel installer this project built and tested, downloaded from
+  its GitHub Release and checked by SHA-256. A Windows PC for LGUP, any Linux machine with adb for
+  one step.
+- **The whole method, building everything:** the phases below, in order. Every build is scripted
+  from pinned sources, and every problem met on the way is written up where it happened.
+
+Using an AI agent to do this? Point it at [AGENTS.md](AGENTS.md).
 
 ## Roadmap
 
@@ -41,7 +50,7 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 
 Full specs, button combinations and build values: [docs/device.md](docs/device.md).
 
-## Quick start
+## Downloads
 
 **Windows (PowerShell)**, from the repository folder:
 
@@ -61,13 +70,14 @@ sudo apt install adb fastboot
 ```
 
 Downloads land in `downloads/`, which git ignores. A file that fails its hash check is renamed
-to `.bad`; do not flash it. Then follow the phases in order, starting with
-[Phase 0](docs/build-host.md).
+to `.bad`; do not flash it. Then follow the [quick path](docs/quick-path.md), or the phases in
+order starting with [Phase 0](docs/build-host.md).
 
 ## Repository layout
 
 ```text
-docs/                  one guide per phase, plus device facts, downloads and recovery
+AGENTS.md              notes for AI agents reproducing this for someone (CLAUDE.md imports it)
+docs/                  one guide per phase, the quick path, device facts, downloads and recovery
 manifest/downloads.txt pinned downloads: id, file name, SHA-256, URL
 scripts/               fetch.sh / fetch.ps1 (download + verify), get-platform-tools.ps1,
                        new-build-distro.ps1 (WSL2 build environment on any drive)
@@ -76,14 +86,16 @@ tools/pii_scan.py      blocks personal data from entering the repository
 twrp/                  TWRP device tree, build scripts (TWRP, 32-bit recowvery) and flash scripts
 patches/               kernel, build and tool fixes, one .patch per change
 kernel/                kernel build (stock or --nethunter; GNU ld, not gold), modules zip for Magisk,
-                       TWRP installer zip (installer/update-binary), boot image kernel swap,
-                       guarded boot writer
-nethunter/             on-tablet helpers for NetHunter (fix_chroot_arch.sh)
+                       TWRP installer zip (installer/update-binary), kernel source tarball,
+                       boot image kernel swap, guarded boot writer
+nethunter/             on-tablet helpers: fix_chroot_arch.sh, wifi-selftest.sh (monitor + injection)
 ```
 
 ## Safety
 
 - Unlocking the bootloader **erases the tablet**.
+- LG's *Factory data reset* screen (the key route to recovery) asks recovery to wipe `/data`. Only
+  this project's TWRP ignores that request; with any other recovery, Yes means a wipe.
 - Never flash a file that failed its hash check.
 - Keep backups of stock `boot` and EFS off the tablet, and out of this repository.
 - The battery dates from about 2016. If it or the back cover is swollen, stop.
@@ -116,9 +128,18 @@ never stores personal data or device identifiers. Hooks and CI enforce that, so 
   [installing](https://www.kali.org/docs/nethunter/installing-nethunter),
   [porting with the kernel builder](https://www.kali.org/docs/nethunter/porting-nethunter-kernel-builder/),
   [patching the kernel](https://www.kali.org/docs/nethunter/nethunter-kernel-1-patching),
-  [kernel list](https://stats.nethunter.com/kernels.html)
+  [kernel list](https://stats.nethunter.com/kernels.html),
+  [kernel builder](https://gitlab.com/kalilinux/nethunter/build-scripts/kali-nethunter-kernel-builder)
+  (the 3.10 driver and injection patches used here)
+- [TWRP](https://twrp.me) by TeamWin; [recowvery](https://github.com/jcadduono/android_external_dirtycow)
+  by jcadduono; [AnyKernel3](https://github.com/osm0sis/AnyKernel3) by osm0sis (studied, not used:
+  see Phase 5); [linux-firmware](https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git)
 
 ## License
 
-The scripts and documentation here are [MIT licensed](LICENSE). Downloaded files keep their own
-licenses. This repository never redistributes ROMs, firmware or vendor blobs.
+The scripts and documentation here are [MIT licensed](LICENSE). The git history holds no binaries:
+no ROMs, vendor files, firmware or device backups. The GitHub Release holds this project's own
+builds (TWRP image, recowvery binaries, kernel zips) under their own licences: the kernel's GPL-2.0
+source is published next to it, and each kernel zip carries `THIRD-PARTY.txt` and the licences of
+the firmware and the NetHunter Store extension inside it. Everything else is downloaded from its
+original source.

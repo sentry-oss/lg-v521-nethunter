@@ -21,7 +21,20 @@ nethunter-armhf   kali-nethunter-2026.3-generic-armhf-minimal.zip        3afe049
 # v31.1: SHA-256 matches GitHub's digest, but it does not root the V521 (see above).
 magisk            Magisk-v31.1.apk                                       89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7  https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk
 
-# Stock LG firmware, kept only as an unbrick safety net (flash with LGUP Refurbish from download mode).
+# This project's own prebuilt files (GitHub Release v521-2026.12.20), so a V521 can reach the
+# NetHunter-kernel state without a build host: docs/quick-path.md. Each is built by this
+# repository's scripts from pinned sources (twrp/build-twrp.sh, twrp/build-recowvery.sh,
+# kernel/build-kernel.sh --nethunter, kernel/make-*.sh); the TWRP image, recowvery and the kernel
+# installer were run on a V521 on 2026-12-20. The kernel source tarball is the GPL source of the
+# kernel and modules in the two kernel zips.
+twrp-v521         twrp-3.7.0_9-v521-20261220.img                         79c674c2935b48073a54dddf3433f28b23d343998c83e131c02bf7482223d9c9  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/twrp-3.7.0_9-v521-20261220.img
+recowvery-v521    recowvery-v521-armv7.zip                               dec51604e1ff22f9d1cd8354f46860a39591d946d32bd554c690ba689b4c5409  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/recowvery-v521-armv7.zip
+nethunter-kernel  v521-nethunter-installer-3.10.84-nethunter.zip         489ff2e4d6b820e07d49f8459973617176bb0cce9f1817fa640edf948dd46d42  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/v521-nethunter-installer-3.10.84-nethunter.zip
+nethunter-modules v521-nethunter-modules-3.10.84-nethunter.zip           bbf0d78b9050db230dd5a3d844c17d32985745a3cb3831b8720328a7df038933  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/v521-nethunter-modules-3.10.84-nethunter.zip
+kernel-source     linux-3.10.84-nethunter-source.tar.xz                  d504db69c7ce923d965274845da26e002d6ad46c198f86e97a7387263964677b  https://github.com/sentry-oss/LG-X-Pad/releases/download/v521-2026.12.20/linux-3.10.84-nethunter-source.tar.xz
+
+# Stock LG firmware: the V52120f downgrade for the TWRP install, and the unbrick safety net (flash with
+# LGUP Upgrade from download mode; LGUP refuses Refurbish for this KDZ).
 # Not pinned by LG (no official hash); this SHA-256 is of the archive.org copy, whose MD5 matches
 # both archive.org and lg-firmwares.com (checked 2026-12-19). Downloaded on demand, never committed.
 firmware-stock    V52120f_00_1209.kdz                                    64c4ab032c93188584629cedd361a86d46f77a83d167f2361660d1c68cd61d7c  https://archive.org/download/v-52120f-00-1209/V52120f_00_1209.kdz

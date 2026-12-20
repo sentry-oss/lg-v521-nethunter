@@ -94,6 +94,8 @@ makes prima ignore interfaces that are not on its own wiphy.
 
 ## Later
 
-- Mirror the installer zip and the kernel source state somewhere durable, with SHA-256 sums, and
-  list them in [`manifest/downloads.txt`](../manifest/downloads.txt).
+- Done 2026-12-20: the installer zip, the modules zip and the kernel's source tarball are in the
+  GitHub Release `v521-2026.12.20`, pinned in [`manifest/downloads.txt`](../manifest/downloads.txt)
+  (ids `nethunter-kernel`, `nethunter-modules`, `kernel-source`). The release copies add licence
+  files only; the kernel and modules are the ones tested here.
 - Consider a merge request to Kali's `kali-nethunter-kernels` so the V521 gets an official entry.

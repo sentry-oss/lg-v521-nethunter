@@ -41,6 +41,19 @@ NetHunter folders, so its hash was checked against three Kali sources: `SHA256SU
 kali.download, `SHA256SUMS` on artifacts.kali.org (where the manifest's second URL points), and the
 hash on kali.org's [download page](https://www.kali.org/get-kali/#kali-mobile).
 
+### This project's builds (GitHub Release `v521-2026.12.20`)
+
+Built by this repository's scripts from pinned sources, for the [quick path](quick-path.md). The
+git history itself holds no binaries.
+
+| Id | File | SHA-256 |
+|---|---|---|
+| `twrp-v521` | `twrp-3.7.0_9-v521-20261220.img` (17,766,400 bytes; ignores LG's wipe request) | `79c674c2935b48073a54dddf3433f28b23d343998c83e131c02bf7482223d9c9` |
+| `recowvery-v521` | `recowvery-v521-armv7.zip` (33,940 bytes) | `dec51604e1ff22f9d1cd8354f46860a39591d946d32bd554c690ba689b4c5409` |
+| `nethunter-kernel` | `v521-nethunter-installer-3.10.84-nethunter.zip` (19,491,223 bytes) | `489ff2e4d6b820e07d49f8459973617176bb0cce9f1817fa640edf948dd46d42` |
+| `nethunter-modules` | `v521-nethunter-modules-3.10.84-nethunter.zip` (9,827,964 bytes) | `bbf0d78b9050db230dd5a3d844c17d32985745a3cb3831b8720328a7df038933` |
+| `kernel-source` | `linux-3.10.84-nethunter-source.tar.xz` (89,176,932 bytes; GPL source of the kernel and modules) | `d504db69c7ce923d965274845da26e002d6ad46c198f86e97a7387263964677b` |
+
 ### LG flashing tools
 
 Needed only for the V52120f downgrade in
@@ -80,8 +93,8 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 
 | File | Source | Note |
 |---|---|---|
-| V521 recovery image | None official; built from source by [`twrp/build-twrp.sh`](../twrp/README.md) | Works on a V521. The tested image, `twrp-3.7.0_9`, has SHA-256 `62ddec0430b20465ff51bd29dc8d4aca420da7655248eb79b6b922308afab585`, and the script reproduced it byte for byte. Never committed (written to `downloads/`) |
-| recowvery binaries (32-bit) | Built from pinned source by [`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh) | Never committed; kept inside WSL because Windows Defender removes `dirtycow` ([why](install-twrp-recowvery.md#getting-the-binaries-to-the-tablet)) |
+| V521 recovery image, your own build | [`twrp/build-twrp.sh`](../twrp/README.md) | The release copy is pinned above (`twrp-v521`). The first tested image (before the no-wipe flag), `twrp-3.7.0_9`, had SHA-256 `62ddec0430b20465ff51bd29dc8d4aca420da7655248eb79b6b922308afab585`, and the script reproduced it byte for byte |
+| recowvery binaries (32-bit), your own build | [`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh) | The release copy is pinned above (`recowvery-v521`). Keep them off Windows drives: Windows Defender removes `dirtycow` ([why](install-twrp-recowvery.md#getting-the-binaries-to-the-tablet)) |
 | `addonsu-remove-14.1-arm-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only if LineageOS's su add-on was used |
 | platform-tools | [Google](https://developer.android.com/tools/releases/platform-tools) | `scripts/get-platform-tools.ps1`; signature checked |
 

@@ -83,6 +83,19 @@ for name in "${fw_names[@]}"; do
   echo "   $name <- linux-firmware $fw_tag:$src"
 done
 
+# The firmware licences (and linux-firmware's WHENCE, which says which file is under which).
+mkdir -p "$mod/licenses"
+while read -r sum name src; do
+  cached="$fw_cache/$src"
+  if [[ ! -f "$cached" ]] || ! echo "$sum  $cached" | sha256sum -c --quiet - 2>/dev/null; then
+    mkdir -p "$(dirname "$cached")"
+    curl -fsSL -o "$cached" "$fw_url/$src?h=$fw_tag"
+  fi
+  echo "$sum  $cached" | sha256sum -c --quiet - || { echo "SHA-256 mismatch for $src" >&2; exit 1; }
+  cp "$cached" "$mod/licenses/${name#licence:}"
+done < <(grep -E '^[0-9a-f]{64}[[:space:]]+licence:' "$fw_pins")
+echo "== licences: $(ls "$mod/licenses" | tr '\n' ' ')"
+
 # The NetHunter Store's privileged extension, as a privileged system app. Kali's NetHunter module
 # installs it with the package manager, as a normal app, so Android never grants it
 # INSTALL_PACKAGES and the Store cannot install anything ("privileged permission not granted").
@@ -104,6 +117,24 @@ PY
 echo "== priv-app: NetHunterStorePrivilegedExtension.apk <- $nh_name"
 
 echo "$release" > "$mod/kernel.release"
+cat > "$mod/THIRD-PARTY.txt" <<EOF
+What is in this zip, and where its source and licences are
+
+Kernel modules (system/lib/modules/*.ko), and the kernel in the installer zip: Linux 3.10,
+GPL-2.0. Built from LineageOS's android_kernel_lge_msm8952 (branch cm-14.1, commit
+180bd0fe2c182e957310be96d44478254e763d3f) with Kali NetHunter kernel-builder patches (commit
+e49544f3dea44724f354aa6fce76a59e781b18e7) and this project's patches, release $release.
+The complete source of this build is published next to this zip as
+linux-$release-source.tar.xz, and kernel/build-kernel.sh --nethunter in
+https://github.com/sentry-oss/LG-X-Pad rebuilds it.
+
+Firmware (system/etc/firmware): from linux-firmware, tag $fw_tag
+(https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git), redistributable
+under the licences in licenses/. licenses/WHENCE says which file is under which licence.
+
+NetHunter Store Privileged Extension (system/priv-app): from Kali NetHunter 2026.3
+($nh_name), unchanged. GPL-3.0; source: https://gitlab.com/kalilinux/nethunter/apps
+EOF
 cat > "$mod/module.prop" <<EOF
 id=v521-nethunter-modules
 name=V521 NetHunter kernel modules

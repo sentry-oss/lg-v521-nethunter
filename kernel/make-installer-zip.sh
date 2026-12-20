@@ -37,6 +37,7 @@ mkdir -p "$stage/META-INF/com/google/android"
 cp "$repo_dir/kernel/installer/update-binary" "$stage/META-INF/com/google/android/update-binary"
 echo "#dummy: the installer is update-binary" > "$stage/META-INF/com/google/android/updater-script"
 cp "$kernel" "$stage/zImage-dtb"
+cp "$stage/module/THIRD-PARTY.txt" "$stage/THIRD-PARTY.txt"
 echo "$release" > "$stage/release"
 
 zip_name="v521-nethunter-installer-$release.zip"
