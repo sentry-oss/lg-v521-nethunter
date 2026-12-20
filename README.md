@@ -24,9 +24,10 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 | Stopgap | [NetHunter Rootless](docs/nethunter-rootless.md) on stock (Kali CLI + KeX, no root/HID/injection) | No | Worked; superseded by Phase 1 |
 | [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP and recowvery builds: yes) | **Done** ([TWRP with recowvery](docs/install-twrp-recowvery.md)) |
 | [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | **Working:** Magisk 25.2 + NetHunter 2026.3 (KeX, USB Wi-Fi still to test) |
-| [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
+| [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source, restyled at build time | Yes | **Next:** route chosen (restyled 14.1, not a newer-Android port) |
 | [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | **Working:** NetHunter kernel + modules boot; HID and A6100 injection tested, other adapters to try |
 | [5](docs/phase-5-package-and-test.md) | NetHunter installer for the V521, flashed and tested | Yes | **Working:** TWRP zip installs kernel + modules + Store fix; KeX and other adapters to test |
+| [64-bit](docs/64-bit-kernel.md) | arm64 kernel under 32-bit Android, for an arm64 Kali chroot (agent tooling) | Yes | Planned experiment |
 
 ## The tablet
 
