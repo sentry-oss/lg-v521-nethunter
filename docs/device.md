@@ -28,8 +28,8 @@ Source: [LineageOS wiki, v521](https://wiki.lineageos.org/devices/v521).
 
 | Mode | How to get there |
 |---|---|
-| Bootloader (fastboot) | Power off, then hold **Volume Up + Power**. Or `adb reboot bootloader`. |
-| Recovery | Power off, hold **Volume Down + Power** until the LG logo appears, release **Power** for a second, then hold it again until recovery appears. |
+| Bootloader (fastboot) | Power off, then hold **Volume Up + Power**. Or `adb reboot bootloader`. Holding **Volume Down + Power** straight through the LG logo also lands here (seen on a V521, 2026-12-20). |
+| Recovery | Power off, hold **Volume Down + Power** until the LG logo appears, release **Power** for a second, then hold it again. A white **Factory data reset** screen appears; **Yes, Yes** starts recovery **and asks it to wipe `/data`**: stock recovery and most TWRP builds do wipe. This project's TWRP ignores the request ([details](../twrp/README.md#getting-into-twrp-with-the-keys)). With Android running, use `adb reboot recovery` instead. |
 | LG download mode (LGUP / KDZ) | Power off, hold **Volume Up** and plug in USB: a **Firmware Update** screen (verified on a V521, 2026-12-19). |
 
 ### USB IDs
@@ -80,6 +80,12 @@ On an unlocked V521, Developer options shows **Enable OEM unlock** switched on a
 `fastboot flash`; only `fastboot reboot` works. On Windows it appears as
 `USB\VID_18D1&PID_D00D`, which needs Google's USB driver installed by hand (Device Manager →
 Have Disk → `android_winusb.inf` → *Android Bootloader Interface*).
+
+**Fastboot on V52120f:** the bootloader (`aboot` in the KDZ) contains only these fastboot commands:
+`getvar`, `download`, `reboot`, `reboot-bootloader`, `oem lock`/`unlock`, `flashing lock`/`unlock`
+and `*get_unlock_ability`. There is no `reboot-recovery`, `flash`, `erase` or working `boot`, so
+fastboot cannot start or write recovery (in Qualcomm's bootloader code the lock and unlock commands
+also wipe `/data`). Read from the binary's strings, 2026-12-20.
 
 **LG USB quirk:** with USB debugging on, the tablet may still offer only file transfer, so
 `adb devices` lists nothing. Tap the USB notification and switch the mode (for example to

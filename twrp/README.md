@@ -53,6 +53,23 @@ Android with recowvery after a downgrade to V52120f:
 [`flash/`](flash): [`install-twrp.sh`](flash/install-twrp.sh) drives the whole sequence over adb,
 with a check before every write.
 
+## Getting into TWRP with the keys
+
+With Android running, `adb reboot recovery` is the simple way. When Android does not boot (for
+example after a kernel test), the only key route on the V521 goes through LG's reset screen:
+
+1. Power off (hold **Power** about 10 seconds), then hold **Volume Down + Power**.
+2. When the LG logo appears, let go of **Power** for about a second, then press it again. Keep
+   Volume Down held. (Holding both straight through lands in fastboot instead, which cannot start
+   recovery on this bootloader.)
+3. On the white **Factory data reset** screen, choose **Yes**, then **Yes**.
+
+**On this tablet that screen really asks for a wipe.** After the second Yes, LG's V52120f bootloader
+writes `recovery\n--wipe_data` into the `misc` partition, then starts recovery. Stock recovery wipes;
+so does a TWRP built without the flag below: it wiped `/data` (internal storage was kept) on our
+tablet on 2026-12-20. This project's TWRP is built with `TW_IGNORE_MISC_WIPE_DATA := true`, so it
+logs `Bootloader arg "--wipe_data" ignored` and opens normally.
+
 ## Where the values come from
 
 | File | Source |
@@ -76,6 +93,12 @@ Run on a V521 on V52120f, 2026-12-19:
 - [x] microSD mounts (exFAT, through TWRP's `exfat-fuse`); [ ] USB OTG: not tried
 - [x] Installing a zip from storage works (`twrp install`); [ ] `adb sideload`: not tried
 - [x] LineageOS 14.1 installs and boots afterwards
+- [x] Ignores the bootloader's wipe request (2026-12-20): with `recovery\n--wipe_data` in `misc`,
+      exactly as LG's reset screen leaves it, TWRP logged `ignored because TWRP was compiled with
+      TW_IGNORE_MISC_WIPE_DATA`, ran no commands, and a test file in `/data` survived. (Reboot with
+      the shell's `reboot recovery` to test this: TWRP's own reboot clears `misc` first.)
+- [x] Writing `boot` over adb works: a kernel test and the restore after it, with
+      [`kernel/flash_boot.sh`](../kernel/flash_boot.sh)
 
 Report further results (pass or fail, with the TWRP log **after** running it through
 `python tools/pii_scan.py`) so this list can be completed.
@@ -91,6 +114,7 @@ zImage**, so TWRP's `/init` could not run:
 | arm64 TWRP, LineageOS kernel | Black screen; only the kernel's default USB port appeared; the kernel hung |
 | arm64 TWRP, LG kernel | `Kernel panic - not syncing: No init found.`, then a reboot into Android |
 | **32-bit TWRP, LG kernel** | **Works** |
+| Same TWRP, opened from LG's Factory data reset screen | Wiped `/data` on start: the bootloader had written `--wipe_data` to `misc`. Fixed with `TW_IGNORE_MISC_WIPE_DATA := true` |
 
 The kernel log of the failed boot came from `/sys/fs/pstore/console-ramoops-0`, readable once the
 normal boot was made permissive (`install-twrp.sh --permissive-boot`).

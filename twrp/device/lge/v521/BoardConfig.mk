@@ -64,3 +64,9 @@ TW_INCLUDE_CRYPTO := false
 
 # Unblank the panel at start; common on Qualcomm devices of this era.
 TW_SCREEN_BLANK_ON_BOOT := true
+
+# LG's key combo (Volume Down + Power) reaches recovery only through the bootloader's
+# "Factory data reset" screen. After two "Yes" answers, the V52120f aboot writes
+# "recovery\n--wipe_data" to /misc before it starts recovery, and TWRP would act on it
+# and wipe /data. With this flag TWRP ignores that request, so the combo just opens TWRP.
+TW_IGNORE_MISC_WIPE_DATA := true

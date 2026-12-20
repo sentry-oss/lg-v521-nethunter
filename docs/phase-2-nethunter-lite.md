@@ -62,9 +62,11 @@ runs its Kali chroot. KeX and a USB Wi-Fi adapter are still to be tested.
 4. **First run.** Connect Wi-Fi and check the date is right (a fresh LineageOS can start in 2018,
    which breaks HTTPS). Update NetHunter from the NetHunter Store, open the NetHunter app and grant
    root.
-5. **Point the app at the 32-bit Kali.** NetHunter 2026.3 assumes arm64 on this 64-bit-capable
-   chip, looks in `/data/local/nhsystem/kali-arm64` and shows "Not yet installed!". Do not let it
-   download a chroot: an arm64 Kali cannot run here. Instead:
+5. **Point the app at the 32-bit Kali, if needed.** On the first install, NetHunter 2026.3 assumed
+   arm64 on this 64-bit-capable chip, looked in `/data/local/nhsystem/kali-arm64` and showed "Not
+   yet installed!" (on a reinstall on 2026-12-20 it chose `kali-armhf` by itself). If Kali Chroot
+   Manager shows `kali-arm64`, do not let it download a chroot: an arm64 Kali cannot run here.
+   Instead:
 
    ```sh
    adb push nethunter/fix_chroot_arch.sh /data/local/tmp/
