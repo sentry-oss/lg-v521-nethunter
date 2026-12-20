@@ -6,21 +6,20 @@ Kali NetHunter, and finally a custom NetHunter kernel built for this tablet.
 Every phase leaves a working tablet, so the project can stop at any point and still be useful.
 
 > [!NOTE]
-> **Status:** recovery install route found, not yet tested on a tablet. The bootloader is
-> unlocked but refuses `fastboot flash`/`boot`, so TWRP goes on from inside Android: downgrade
-> to V52120f with LGUP, then write it with recowvery
-> ([guide](docs/install-twrp-recowvery.md), [research](docs/recovery-install-research.md)).
-> Meanwhile the tablet runs Kali through [NetHunter Rootless](docs/nethunter-rootless.md) on
-> stock Android.
+> **Status:** Phase 1 done. A V521 runs **LineageOS 14.1**, installed with this repository's own
+> **TWRP 3.7.0** (the first for this tablet) on 2026-12-19. The bootloader refuses
+> `fastboot flash`/`boot`, so TWRP went on from inside Android: downgrade to V52120f with LGUP,
+> then write it with recowvery ([guide](docs/install-twrp-recowvery.md),
+> [research](docs/recovery-install-research.md)). Next: root and NetHunter (Phase 2).
 
 ## Roadmap
 
 | Phase | Result | Needs a Linux build host | Status |
 |---|---|---|---|
 | [0](docs/build-host.md) | Flashing tools and build host ready | For Phases 3 to 5 | Done |
-| Stopgap | [NetHunter Rootless](docs/nethunter-rootless.md) on stock (Kali CLI + KeX, no root/HID/injection) | No | Working |
-| [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP and recowvery builds: yes) | Next: [install TWRP with recowvery](docs/install-twrp-recowvery.md) (untested) |
-| [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | Planned |
+| Stopgap | [NetHunter Rootless](docs/nethunter-rootless.md) on stock (Kali CLI + KeX, no root/HID/injection) | No | Worked; superseded by Phase 1 |
+| [1](docs/phase-1-lineageos.md) | LineageOS 14.1, no carrier apps | No (TWRP and recowvery builds: yes) | **Done** ([TWRP with recowvery](docs/install-twrp-recowvery.md)) |
+| [2](docs/phase-2-nethunter-lite.md) | Root, plus NetHunter Lite (Kali chroot, app, KeX, USB Wi-Fi) | No | Next |
 | [3](docs/phase-3-build-lineageos.md) | LineageOS 14.1 built from source (optional) | Yes | Planned |
 | [4](docs/phase-4-nethunter-kernel.md) | Custom NetHunter kernel (HID, injection, USB Wi-Fi drivers) | Yes | Planned |
 | [5](docs/phase-5-package-and-test.md) | NetHunter installer for the V521, flashed and tested | Yes | Planned |
@@ -30,7 +29,7 @@ Every phase leaves a working tablet, so the project can stop at any point and st
 | | |
 |---|---|
 | Codename | `v521` (T-Mobile) |
-| SoC | Snapdragon 617 (MSM8952), arm64 |
+| SoC | Snapdragon 617 (MSM8952). The CPU is 64-bit, but the kernel and userspace (stock and LineageOS) are 32-bit ARM |
 | RAM / storage | 2 GB / 16 GB + microSD |
 | Stock / newest OS | Android 6.0.1 / LineageOS 14.1 (Android 7.1) |
 | Kernel | Linux 3.10 |
@@ -69,8 +68,8 @@ scripts/               fetch.sh / fetch.ps1 (download + verify), get-platform-to
                        new-build-distro.ps1 (WSL2 build environment on any drive)
 tools/pii_scan.py      blocks personal data from entering the repository
 .githooks/             pre-commit, commit-msg and pre-push hooks that run the scanner
-twrp/                  TWRP device tree and build scripts (TWRP, 32-bit recowvery) for the V521
-patches/               kernel and build fixes, one .patch per change
+twrp/                  TWRP device tree, build scripts (TWRP, 32-bit recowvery) and flash scripts
+patches/               kernel, build and tool fixes, one .patch per change
 ```
 
 ## Safety

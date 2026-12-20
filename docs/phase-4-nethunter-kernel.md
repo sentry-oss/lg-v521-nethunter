@@ -17,7 +17,7 @@ kernel with Kali's
 | Source | [`LineageOS/android_kernel_lge_msm8952`](https://github.com/LineageOS/android_kernel_lge_msm8952), branch `cm-14.1` |
 | Version | Linux 3.10 |
 | Defconfig | `lineageos_v521_defconfig` |
-| Arch / image | `arm64` / `Image.gz-dtb` (DTB appended) |
+| Arch / image | `arm` (32-bit) / `zImage-dtb` (DTB appended): the published LineageOS 14.1 kernel is a 32-bit ARM zImage (checked 2026-12-19). To confirm against the defconfig before building |
 
 The boot image header values (base, page size, cmdline) are in [device.md](device.md#build-facts-device-tree-cm-141).
 
@@ -32,8 +32,8 @@ The boot image header values (base, page size, cmdline) are in [device.md](devic
    ```
 
 2. **Configure the builder.** Create `local.config` from the builder's examples and set: arch
-   `arm64`, a GCC 4.9 (or matching Clang) toolchain, defconfig `lineageos_v521_defconfig`,
-   and the kernel path.
+   `arm` (32-bit, like the published LineageOS kernel), a 32-bit ARM GCC 4.9 (or matching Clang)
+   toolchain, defconfig `lineageos_v521_defconfig`, and the kernel path.
 3. **Apply patches** from the builder's patch menu:
    - the HID keyboard and mouse patch for 3.10 (needed on kernels older than 4.x)
    - the mac80211 injection patch

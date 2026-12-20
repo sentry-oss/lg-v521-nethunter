@@ -1,11 +1,11 @@
 # Research: getting a custom recovery onto the V521
 
-**Status (2026-12-19):** route found, not yet tested on a tablet. The bootloader is
-unlocked, but no known V521 firmware lets fastboot write or boot an image, so TWRP has to be
-written from inside Android: downgrade to V52120f with LGUP, then use recowvery. The procedure
-is in [Installing TWRP with recowvery](install-twrp-recowvery.md). This page collects what was
-found, with sources. Third-party firmware sites are marked as such; treat their files and hashes
-as unverified until cross-checked.
+**Status (2026-12-19): solved on a tablet.** The bootloader is unlocked, but no known V521
+firmware lets fastboot write or boot an image, so TWRP was written from inside Android: downgrade
+to V52120f with LGUP, then recowvery. TWRP booted and installed LineageOS 14.1, which booted. The
+procedure is in [Installing TWRP with recowvery](install-twrp-recowvery.md). This page collects
+what was found, with sources. Third-party firmware sites are marked as such; treat their files
+and hashes as unverified until cross-checked.
 
 ## What fails on the tablet
 
@@ -152,24 +152,31 @@ TWRP. None of the documented paths used a repacked KDZ.
 
 The workable route, all owner-side and with public tools:
 
-1. **Downgrade** V52120n to V52120f with LGUP (through UPPERCUT, or the patched common DLL if
-   UPPERCUT does not detect the tablet). Both are ARB01, so the downgrade does not cross an
-   anti-rollback index.
-2. **Write TWRP with recowvery** on V52120f. Stock firmware is 32-bit, so this repository
-   builds the binaries for 32-bit ARM ([`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh));
-   the 64-bit builds other guides ship do not run on it.
+1. **Downgrade** V52120n to V52120f with LGUP's **UPGRADE** process, through UPPERCUT. Both are
+   ARB01, so the downgrade does not cross an anti-rollback index.
+2. **Write TWRP with recowvery** on V52120f. Everything on the V521 is 32-bit, so this
+   repository builds both recowvery ([`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh)) and
+   TWRP ([`twrp/build-twrp.sh`](../twrp/build-twrp.sh)) for 32-bit ARM; the 64-bit builds other
+   guides ship do not run on it.
 3. **Install LineageOS 14.1** from TWRP ([Phase 1](phase-1-lineageos.md)).
 
-Step by step: [Installing TWRP with recowvery](install-twrp-recowvery.md). Until that has been
-run on hardware, [NetHunter Rootless](nethunter-rootless.md) on stock remains the working
-setup.
+Step by step, with the scripts that did it:
+[Installing TWRP with recowvery](install-twrp-recowvery.md).
+
+## Answered on a tablet (2026-12-19)
+
+- **UPPERCUT 1.0.0.0 detects the V521** (LGUP showed `LG-V521`), although its readme does not
+  list MSM8952. The KDZ's `LGUP_c.dll` was not needed.
+- **LGUP refuses REFURBISH for this KDZ** (`0x2000 … does NOT support "REFURBISH" process`, before
+  anything is written). **UPGRADE works**, keeps user data, and keeps the bootloader unlocked.
+- **V52120f's kernel still has Dirty COW:** the in-memory `applypatch` matched the replacement byte
+  for byte, and recowvery completed. Its `2016-12-01` patch level did not settle this; the tablet
+  did.
+- **Every V521 kernel is 32-bit**, including the published LineageOS 14.1 kernel. A TWRP built
+  for arm64 panics with `No init found`; a 32-bit TWRP with LG's kernel works.
 
 ## Open questions
 
-- Does UPPERCUT 1.0.0.0 detect the V521 (MSM8952), or is the KDZ's `LGUP_c.dll` needed?
-- Is V52120f's kernel still affected by Dirty COW? XDA reports say yes; its 2016-12-01 patch
-  level does not settle it.
-- Does LGUP's Refurbish flash of V52120f keep the bootloader unlocked?
 - Is the DZ `unknown1` field a plain hash (repack might be fixable) or a keyed one (not fixable)?
 - Does V52120n download mode enforce per-partition signatures beyond the header hashes?
 - The LineageOS wiki lists install method `fastboot_nexus` for the V521, which assumes

@@ -1,7 +1,9 @@
 # The device: LG G Pad X 8.0 (T-Mobile), V521
 
-The V521 is a 2016 arm64 tablet with 2 GB of RAM. LineageOS 14.1 (Android 7.1) is the newest
-OS it has ever officially run, and official builds have since been discontinued.
+The V521 is a 2016 tablet with a 64-bit Snapdragon 617 and 2 GB of RAM, but everything it runs is
+**32-bit ARM**: the stock kernel and userspace, and the published LineageOS 14.1 builds (checked
+2026-12-19). LineageOS 14.1 (Android 7.1) is the newest OS it has ever officially run, and official
+builds have since been discontinued.
 
 ## Hardware
 
@@ -9,7 +11,7 @@ OS it has ever officially run, and official builds have since been discontinued.
 |---|---|
 | Model / codename | LG G Pad X 8.0 (T-Mobile), `v521` |
 | Released | June 2016 |
-| SoC | Qualcomm MSM8952 Snapdragon 617, arm64 |
+| SoC | Qualcomm MSM8952 Snapdragon 617 (64-bit CPU; kernel and userspace are 32-bit ARM) |
 | CPU / GPU | 8 × Cortex-A53 (4 × 1.5 GHz + 4 × 1.2 GHz) / Adreno 405 |
 | RAM / storage | 2 GB / 16 GB, microSD up to 256 GB |
 | Screen | 8" IPS LCD, 1200 × 1920 |
@@ -28,7 +30,19 @@ Source: [LineageOS wiki, v521](https://wiki.lineageos.org/devices/v521).
 |---|---|
 | Bootloader (fastboot) | Power off, then hold **Volume Up + Power**. Or `adb reboot bootloader`. |
 | Recovery | Power off, hold **Volume Down + Power** until the LG logo appears, release **Power** for a second, then hold it again until recovery appears. |
-| LG download mode (LGUP / KDZ) | Typically: power off, hold **Volume Up** and plug in USB. Unverified on the V521. |
+| LG download mode (LGUP / KDZ) | Power off, hold **Volume Up** and plug in USB: a **Firmware Update** screen (verified on a V521, 2026-12-19). |
+
+### USB IDs
+
+Seen on a V521 (2026-12-19). Useful for usbipd and for telling the modes apart in Windows:
+
+| Mode | VID:PID | Shows in Windows as |
+|---|---|---|
+| Android, charging with USB debugging | `1004:61f9` | ADB interface |
+| Android, File transfer | `1004:633e` | LGE Mobile USB Composite Device (MTP + ADB) |
+| Download mode, and LG kernels early in boot | `1004:633a` | LGE AndroidNet USB Modem + Serial Port (COMx) |
+| LineageOS kernel with no user-space running | `1004:6340` | LGE AndroidNet USB Serial Port |
+| TWRP | `18d1:4ee2` | Android Composite ADB Interface + MTP "LG-V521" |
 
 ## Build facts (device tree `cm-14.1`)
 
@@ -39,7 +53,7 @@ Phase 4 needs these values to repack a boot image.
 |---|---|
 | Kernel source | `kernel/lge/msm8952` (branch `cm-14.1`) |
 | Kernel defconfig | `lineageos_v521_defconfig` |
-| Kernel arch | `arm64`, DTB appended (`Image.gz-dtb`) |
+| Kernel arch | The tree's `BoardConfig.mk` has a 64-bit and a 32-bit configuration. The published LineageOS 14.1 builds use the **32-bit** one: a 32-bit ARM zImage with appended DTBs, and a 32-bit installer (checked on the 20181124 build) |
 | Kernel base / page size / tags offset | `0x80000000` / `2048` / `0x00000100` |
 | Kernel cmdline | `androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.park=3 androidboot.bootdevice=7824900.sdhci lpm_levels.sleep_disabled=1` |
 | Boot / recovery partition | 32 MiB each, measured on a V521 (the device tree says 64 MiB, which is wrong) |

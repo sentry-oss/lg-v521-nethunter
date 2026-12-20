@@ -30,7 +30,7 @@ which `bootstrap.sh` clones into `kernels/`.
          - id          : v521-los
            description : LG G Pad X 8.0 (T-Mobile) for LineageOS 14.1
            kernelstring: NetHunter kernel for LG G Pad X 8.0
-           arch        : arm64
+           arch        : armhf   # 32-bit, like LineageOS 14.1 on the V521
            boot_partition: /dev/block/bootdevice/by-name/boot
            devicenames : v521
            versions    :

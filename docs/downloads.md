@@ -69,10 +69,10 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 
 | File | Source | Note |
 |---|---|---|
-| V521 recovery image | None official; built from source by [`twrp/build-twrp.sh`](../twrp/README.md) | Untested on hardware; never committed (written to `downloads/`) |
+| V521 recovery image | None official; built from source by [`twrp/build-twrp.sh`](../twrp/README.md) | Works on a V521. The tested image, `twrp-3.7.0_9`, has SHA-256 `62ddec0430b20465ff51bd29dc8d4aca420da7655248eb79b6b922308afab585`, and the script reproduced it byte for byte. Never committed (written to `downloads/`) |
 | recowvery binaries (32-bit) | Built from pinned source by [`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh) | Never committed; kept inside WSL because Windows Defender removes `dirtycow` ([why](install-twrp-recowvery.md#getting-the-binaries-to-the-tablet)) |
-| `addonsu-remove-14.1-arm64-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only if LineageOS's su add-on was used |
-| NetHunter generic arm64, minimal rootfs | [kali.org](https://www.kali.org/get-kali/#kali-mobile) | Compare against kali.org's SHA-256 |
+| `addonsu-remove-14.1-arm-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only if LineageOS's su add-on was used |
+| NetHunter generic **armhf** (32-bit), minimal rootfs | [kali.org](https://www.kali.org/get-kali/#kali-mobile) | LineageOS 14.1 on the V521 is 32-bit. Compare against kali.org's SHA-256 |
 | platform-tools | [Google](https://developer.android.com/tools/releases/platform-tools) | `scripts/get-platform-tools.ps1`; signature checked |
 
 Once a file is chosen and its hash confirmed, add it to the manifest so everyone gets the same
@@ -83,8 +83,9 @@ bytes.
 The Internet Archive item
 [`v-52120f-00-1209`](https://archive.org/details/v-52120f-00-1209) holds
 `V52120f_00_1209.kdz` (1,778,129,188 bytes), uploaded in 2026 because LG's own downloads are
-gone. It is kept only as an unbrick safety net: flash it with LGUP's *Refurbish* mode from
-download mode if the tablet is ever soft-bricked.
+gone. It is the firmware the TWRP install downgrades to, and an unbrick safety net: flash it with
+LGUP's **Upgrade** mode from download mode (LGUP refuses *Refurbish* for this KDZ with error
+`0x2000`). It is also where the TWRP build takes LG's kernel from.
 
 LG publishes no official hash, but its MD5 (`a0c8e88960661197b3f0583de5f62cd6`) matches on two
 independent sources (archive.org and lg-firmwares.com), so the manifest pins it by the SHA-256
