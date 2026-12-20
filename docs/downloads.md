@@ -23,6 +23,7 @@ scripts/fetch.sh
 | `ubuntu-18.04-wsl` | `ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz` | `b04539d2412a711dd69738a736aa17626869b3cb23e21538961a96667c0b31a6` |
 | `magisk-v25.2` | `Magisk-v25.2.apk` (11,278,270 bytes) | `0bdc32918b6ea502dca769b1c7089200da51ea1def170824c2812925b426d509` |
 | `magisk` | `Magisk-v31.1.apk` (10,679,283 bytes) | `89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7` |
+| `nethunter-armhf` | `kali-nethunter-2026.3-generic-armhf-minimal.zip` (318,100,057 bytes) | `3afe04988e08c94605cf1cf08209388fa74c033473dc9250b0992f99dcb8ae98` |
 
 The LineageOS hashes match the archive's
 [SHA256SUMS](https://lineage-archive.timschumi.net/SHA256SUMS), the Ubuntu hash matches
@@ -34,6 +35,11 @@ boot image (`invalid gzip header` on its 32-bit zImage) and stops before writing
 v25.2's unpacks it cleanly and rooted a V521. GitHub publishes no digest for the 2022 v25.2 file,
 so it is pinned after checking that it is signed with the same certificate as v31.1 (`CN=John Wu`,
 SHA-256 `B4:CB:83:B4:…:3E:E6`).
+
+The NetHunter image is Kali's 32-bit (armhf) generic build. Kali publishes no signature for its
+NetHunter folders, so its hash was checked against three Kali sources: `SHA256SUMS` on
+kali.download, `SHA256SUMS` on artifacts.kali.org (where the manifest's second URL points), and the
+hash on kali.org's [download page](https://www.kali.org/get-kali/#kali-mobile).
 
 ### LG flashing tools
 
@@ -77,7 +83,6 @@ LineageOS builds are also signed. To check the signature as well as the hash, se
 | V521 recovery image | None official; built from source by [`twrp/build-twrp.sh`](../twrp/README.md) | Works on a V521. The tested image, `twrp-3.7.0_9`, has SHA-256 `62ddec0430b20465ff51bd29dc8d4aca420da7655248eb79b6b922308afab585`, and the script reproduced it byte for byte. Never committed (written to `downloads/`) |
 | recowvery binaries (32-bit) | Built from pinned source by [`twrp/build-recowvery.sh`](../twrp/build-recowvery.sh) | Never committed; kept inside WSL because Windows Defender removes `dirtycow` ([why](install-twrp-recowvery.md#getting-the-binaries-to-the-tablet)) |
 | `addonsu-remove-14.1-arm-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only if LineageOS's su add-on was used |
-| NetHunter generic **armhf** (32-bit), minimal rootfs | [kali.org](https://www.kali.org/get-kali/#kali-mobile) | LineageOS 14.1 on the V521 is 32-bit. Compare against kali.org's SHA-256 |
 | platform-tools | [Google](https://developer.android.com/tools/releases/platform-tools) | `scripts/get-platform-tools.ps1`; signature checked |
 
 Once a file is chosen and its hash confirmed, add it to the manifest so everyone gets the same

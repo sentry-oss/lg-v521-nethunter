@@ -14,6 +14,10 @@ ubuntu-18.04-wsl  ubuntu-18.04-server-cloudimg-amd64-wsl.rootfs.tar.gz  b04539d2
 # v25.2's can, and rooted a V521 on 2026-12-19. GitHub publishes no digest for this 2022 asset; it is
 # signed with the same certificate as the digest-checked v31.1 (CN=John Wu, SHA-256 B4:CB:83:B4:...:3E:E6).
 magisk-v25.2      Magisk-v25.2.apk                                       0bdc32918b6ea502dca769b1c7089200da51ea1def170824c2812925b426d509  https://github.com/topjohnwu/Magisk/releases/download/v25.2/Magisk-v25.2.apk
+# Kali NetHunter 2026.3, generic armhf (32-bit) minimal: NetHunter Lite on LineageOS 14.1 (Phase 2).
+# The SHA-256 matches Kali's SHA256SUMS on kali.download and on artifacts.kali.org, and the hash on
+# kali.org's download page (checked 2026-12-19; Kali publishes no signature for this folder).
+nethunter-armhf   kali-nethunter-2026.3-generic-armhf-minimal.zip        3afe04988e08c94605cf1cf08209388fa74c033473dc9250b0992f99dcb8ae98  https://kali.download/nethunter-images/kali-2026.3/kali-nethunter-2026.3-generic-armhf-minimal.zip  https://artifacts.kali.org/images-nethunter/nethunter-installer/kali-2026.3/kali-nethunter-2026.3-generic-armhf-minimal.zip
 # v31.1: SHA-256 matches GitHub's digest, but it does not root the V521 (see above).
 magisk            Magisk-v31.1.apk                                       89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7  https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk
 

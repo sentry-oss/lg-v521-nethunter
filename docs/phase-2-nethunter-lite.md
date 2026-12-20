@@ -4,7 +4,8 @@
 KeX, and a USB Wi-Fi adapter. HID attacks and built-in injection need the custom kernel from
 Phase 4.
 **Needs:** Phase 1 done, and a working recovery (this repository's TWRP).
-**Status:** root done on a V521 with Magisk 25.2 (2026-12-19); NetHunter next.
+**Status:** on a V521 (2026-12-19): rooted with Magisk 25.2, and NetHunter 2026.3 (Lite, armhf)
+runs its Kali chroot. KeX and a USB Wi-Fi adapter are still to be tested.
 
 > [!IMPORTANT]
 > LineageOS 14.1 on the V521 is **32-bit** (`armeabi-v7a`, 32-bit kernel), so every download
@@ -16,7 +17,7 @@ Phase 4.
 |---|---|---|
 | Magisk **v25.2** APK | `scripts/fetch.sh magisk-v25.2` (pinned; ships 32-bit ARM code). Not v31.1: its boot tool cannot unpack this tablet's 32-bit zImage | Same signing certificate as the digest-checked v31.1 ([details](downloads.md#pinned-files)) |
 | `addonsu-remove-14.1-arm-signed.zip` | [Archive extras](https://lineage-archive.timschumi.net/extras.html) | Only needed if LineageOS's su add-on was flashed |
-| NetHunter generic **armhf** installer, minimal Kali | [kali.org NetHunter downloads](https://www.kali.org/get-kali/#kali-mobile) | SHA-256 from kali.org. To confirm: whether the current release still offers armhf, or an older one is needed |
+| `kali-nethunter-2026.3-generic-armhf-minimal.zip` (303 MiB) | `scripts/fetch.sh nethunter-armhf` (pinned) | SHA-256 matches Kali's sums on two Kali hosts and the hash on [kali.org](https://www.kali.org/get-kali/#kali-mobile) |
 
 ## Steps
 
@@ -40,21 +41,45 @@ Phase 4.
    - **Decline any offer to update Magisk:** newer versions' boot tool fails on this tablet.
    - With v31.1 the installer stops at `! Unable to unpack boot image` before writing anything;
      only its harmless `addon.d` script is added to /system.
-2. **Boot Android once** and complete setup.
-3. **Flash the generic armhf NetHunter installer** from recovery:
+   - Use the Magisk app to change permissions. `magisk --sqlite "PRAGMA …"` stopped Magisk 25.2's
+     daemon until the next reboot.
+2. **Set Magisk's prompt timeout to 60 seconds** (Magisk → Settings → Request Timeout). The
+   default 10 seconds is easy to miss, and a missed prompt is saved as a permanent deny; undo one
+   in Magisk → Superuser.
+3. **Install NetHunter as a Magisk module**, Kali's recommended method (`/system` stays
+   untouched):
 
    ```sh
-   adb push kali-nethunter-<version>-generic-armhf-kalifs-minimal.zip /sdcard/
+   scripts/fetch.sh nethunter-armhf
+   adb push downloads/kali-nethunter-2026.3-generic-armhf-minimal.zip /sdcard/Download/
+   adb shell su -c "magisk --install-module /sdcard/Download/kali-nethunter-2026.3-generic-armhf-minimal.zip"
+   adb reboot
    ```
 
-4. **Reboot,** open the NetHunter app, grant root, and let it finish setting up the chroot.
-5. **If the current release fails on Android 7.1,** step back to an older generic armhf
-   release from Kali's archive.
+   It installs the NetHunter app, Terminal, KeX, Store and BusyBox, and unpacks a 32-bit Kali to
+   `/data/local/nhsystem/kali-armhf` (about 2.5 minutes, 757 MB). `No kernel found. Skipping` is
+   expected: this is NetHunter Lite; the kernel comes in Phase 4.
+4. **First run.** Connect Wi-Fi and check the date is right (a fresh LineageOS can start in 2018,
+   which breaks HTTPS). Update NetHunter from the NetHunter Store, open the NetHunter app and grant
+   root.
+5. **Point the app at the 32-bit Kali.** NetHunter 2026.3 assumes arm64 on this 64-bit-capable
+   chip, looks in `/data/local/nhsystem/kali-arm64` and shows "Not yet installed!". Do not let it
+   download a chroot: an arm64 Kali cannot run here. Instead:
+
+   ```sh
+   adb push nethunter/fix_chroot_arch.sh /data/local/tmp/
+   adb shell su -c "sh /data/local/tmp/fix_chroot_arch.sh"
+   ```
+
+   [`fix_chroot_arch.sh`](../nethunter/fix_chroot_arch.sh) closes the app and changes its two
+   chroot settings to `kali-armhf`. Reopen NetHunter → Kali Chroot Manager → **Start**: it shows
+   `Running!` with proc, sys, dev, dev/pts, system and sdcard mounted.
 
 ## Checkpoint
 
 - [x] `su` works (`uid=0(root) … context=u:r:magisk:s0`, SELinux still enforcing; 2026-12-19)
-- [ ] NetHunter app opens and the Kali chroot starts
+- [x] NetHunter app opens and the Kali chroot starts (NetHunter 2026.3, Kali Rolling armhf;
+      networking works inside the chroot)
 - [ ] KeX desktop connects
 - [ ] USB Wi-Fi adapter appears over OTG (`iw dev`)
 
