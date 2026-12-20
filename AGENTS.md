@@ -72,7 +72,11 @@ Tell them exactly what to press, then wait for them:
     `MSYS_NO_PATHCONV=1` for adb commands with device paths.
 13. **Diagnosing a failed boot:** `/sys/fs/pstore/console-ramoops-0` (root) is the previous boot's
     kernel log. A kernel that dies before its pstore driver starts leaves the boot before it there.
-14. **TWRP reboots 2 s after it runs a startup command** (for example a wipe request). It runs
+14. **SELinux:** enforcing at boot; NetHunter switches it to permissive about 35 s after boot.
+    Expected, not a fault.
+15. **Build in UTC:** builds record the build machine's local time zone (`ro.build.date`, the kernel
+    banner) unless `TZ=UTC`; the build scripts set it. Check any binary you publish.
+16. **TWRP reboots 2 s after it runs a startup command** (for example a wipe request). It runs
     `/sbin/rebootsystem.sh` first and waits for it, which can hold it if needed.
 
 ## Checkpoints

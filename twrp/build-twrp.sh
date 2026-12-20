@@ -63,6 +63,11 @@ python3 "$repo_dir/twrp/extract_kernel.py" "$rec" device/lge/v521/prebuilt/kerne
 
 echo "== build"
 export ALLOW_MISSING_DEPENDENCIES=true LC_ALL=C
+# Build properties in UTC (ro.build.date would otherwise record the build machine's time zone), and
+# regenerated on every build: an incremental build otherwise keeps an older build's date.
+export TZ=UTC
+rm -f out/target/product/v521/obj/ETC/system_build_prop_intermediates/build.prop \
+      out/target/product/v521/root/default.prop out/target/product/v521/recovery/root/default.prop
 set +u   # envsetup.sh and lunch read unset variables
 source build/envsetup.sh
 lunch omni_v521-eng

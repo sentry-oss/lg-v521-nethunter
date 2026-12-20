@@ -28,7 +28,10 @@ bash twrp/build-twrp.sh --no-sync   # later rebuilds
 bash twrp/build-recowvery.sh        # 32-bit recowvery binaries for writing TWRP on V52120f
 ```
 
-The image is written to `downloads/twrp-<version>-v521-<date>.img` with a `.sha256` beside it.
+The image is written to `downloads/twrp-<version>-v521-<date>.img` with a `.sha256` beside it. The
+build runs in UTC and regenerates its build properties each time, so `ro.build.date` never records
+the build machine's time zone. A prebuilt image is in the project's GitHub Release (fetch id
+`twrp-v521`, [quick path](../docs/quick-path.md)).
 [`build-twrp.sh`](build-twrp.sh) checks out [kdztools](https://github.com/ehem/kdztools) at a
 pinned commit, applies [one small patch](../patches/kdztools-undz-pad-warning.patch) so it can read
 this KDZ, and unpacks only the stock recovery image. [`extract_kernel.py`](extract_kernel.py) then

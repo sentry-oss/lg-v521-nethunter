@@ -83,7 +83,12 @@ runs its Kali chroot. KeX and a USB Wi-Fi adapter are still to be tested.
 - [x] NetHunter app opens and the Kali chroot starts (NetHunter 2026.3, Kali Rolling armhf;
       networking works inside the chroot)
 - [ ] KeX desktop connects
-- [ ] USB Wi-Fi adapter appears over OTG (`iw dev`)
+- [x] USB Wi-Fi adapter: needs the Phase 4 kernel's drivers; a Netgear A6100 works in the
+      full-size top port (2026-12-20)
+
+**SELinux:** Android boots enforcing; once NetHunter is set up, it switches to permissive about
+35 seconds after boot (kernel log: `enforcing=0 old_enforcing=1`, seen 2026-12-20). That comes
+from NetHunter's own start-up, not from this project's kernel or module.
 
 Next: [Phase 3: build LineageOS from source](phase-3-build-lineageos.md) (optional), or go
 straight to [Phase 4](phase-4-nethunter-kernel.md).

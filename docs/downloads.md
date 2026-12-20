@@ -48,7 +48,7 @@ git history itself holds no binaries.
 
 | Id | File | SHA-256 |
 |---|---|---|
-| `twrp-v521` | `twrp-3.7.0_9-v521-20261220.img` (17,766,400 bytes; ignores LG's wipe request) | `79c674c2935b48073a54dddf3433f28b23d343998c83e131c02bf7482223d9c9` |
+| `twrp-v521` | `twrp-3.7.0_9-v521-20261220.img` (17,766,400 bytes; ignores LG's wipe request) | `4846defa232b1ea82137dd2c5cb77d5df9c4184698613d10dc20c0f2e6f76531` |
 | `recowvery-v521` | `recowvery-v521-armv7.zip` (33,940 bytes) | `dec51604e1ff22f9d1cd8354f46860a39591d946d32bd554c690ba689b4c5409` |
 | `nethunter-kernel` | `v521-nethunter-installer-3.10.84-nethunter.zip` (19,491,223 bytes) | `489ff2e4d6b820e07d49f8459973617176bb0cce9f1817fa640edf948dd46d42` |
 | `nethunter-modules` | `v521-nethunter-modules-3.10.84-nethunter.zip` (9,827,964 bytes) | `bbf0d78b9050db230dd5a3d844c17d32985745a3cb3831b8720328a7df038933` |
